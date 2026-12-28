@@ -242,9 +242,24 @@ def confirm_exchange(group_id: str, confirmer_id: str) -> tuple[list[CreditTrans
         return None, "Payer no longer has enough credits to complete this exchange.", 409
 
     now = utcnow()
-    for r in rows:
-        r.status = "completed"
-        r.confirmed_by = confirmer_id
-        r.confirmed_at = now
+    updated_count = (
+        db.session.query(CreditTransaction)
+        .filter(
+            CreditTransaction.exchange_group_id == group_id,
+            CreditTransaction.status == "pending",
+        )
+        .update(
+            {
+                "status": "completed",
+                "confirmed_by": confirmer_id,
+                "confirmed_at": now,
+            },
+            synchronize_session=False,
+        )
+    )
+    if updated_count != 2:
+        db.session.rollback()
+        return None, "Exchange has already been processed.", 409
 
-    return rows, None, 200
+    refreshed = CreditTransaction.query.filter_by(exchange_group_id=group_id).all()
+    return refreshed, None, 200

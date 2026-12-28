@@ -19,7 +19,7 @@ import models  # noqa: E402, F401  (ensure all models are registered before crea
 from routes import ALL_BLUEPRINTS  # noqa: E402
 
 
-def create_app(config_name: str | None = None) -> Flask:
+def create_app(config_name: str | None = None, config_overrides: dict | None = None) -> Flask:
     env_name = (config_name or os.getenv("FLASK_ENV") or "development").lower()
     config_cls = CONFIG_MAP.get(env_name, CONFIG_MAP["development"])
     if hasattr(config_cls, "validate"):
@@ -27,6 +27,8 @@ def create_app(config_name: str | None = None) -> Flask:
 
     app = Flask(__name__, static_folder=None)
     app.config.from_object(config_cls)
+    if config_overrides:
+        app.config.update(config_overrides)
 
     # Ensure local instance & upload directories exist
     (BASE_DIR / "instance").mkdir(parents=True, exist_ok=True)
