@@ -34,6 +34,21 @@ from services.notification_service import create_notification
 admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
 
+def _paginate_rows(rows: list, default_per_page: int = 100) -> tuple[list, dict]:
+    """Slice a list cleanly using optional ?page=&perPage= query parameters."""
+    try:
+        page = max(1, int(request.args.get("page", 1)))
+    except (TypeError, ValueError):
+        page = 1
+    try:
+        per_page = min(200, max(1, int(request.args.get("perPage", default_per_page))))
+    except (TypeError, ValueError):
+        per_page = default_per_page
+    total = len(rows)
+    start = (page - 1) * per_page
+    return rows[start : start + per_page], {"page": page, "perPage": per_page, "totalFiltered": total}
+
+
 def _audit(action: str, target_type: str = "", target_id: str = "", details: dict | None = None) -> None:
     admin = load_current_user()
     db.session.add(
@@ -131,12 +146,14 @@ def list_students():
             or search in u.department.lower()
             or search in u.section.lower()
         ]
+    page_rows, meta = _paginate_rows(rows)
     return ok(
         {
-            "students": [u.to_summary_dict() for u in rows],
+            "students": [u.to_summary_dict() for u in page_rows],
             "total": len(rows),
             "active": sum(1 for u in rows if u.status == "active"),
             "inactive": sum(1 for u in rows if u.status != "active"),
+            **meta,
         }
     )
 
@@ -314,14 +331,16 @@ def list_matches():
         q = q.filter_by(status=status)
     rows = q.order_by(MatchRequest.created_at.desc()).all()
     all_rows = MatchRequest.query.all()
+    page_rows, meta = _paginate_rows(rows)
     return ok(
         {
-            "matches": [r.to_dict() for r in rows],
+            "matches": [r.to_dict() for r in page_rows],
             "stats": {
                 "total": len(all_rows),
                 "pending": sum(1 for r in all_rows if r.status == "pending"),
                 "accepted": sum(1 for r in all_rows if r.status == "accepted"),
             },
+            **meta,
         }
     )
 
@@ -335,14 +354,16 @@ def list_agreements():
         q = q.filter_by(status=status)
     rows = q.order_by(Agreement.created_at.desc()).all()
     all_rows = Agreement.query.all()
+    page_rows, meta = _paginate_rows(rows)
     return ok(
         {
-            "agreements": [a.to_dict() for a in rows],
+            "agreements": [a.to_dict() for a in page_rows],
             "stats": {
                 "total": len(all_rows),
                 "active": sum(1 for a in all_rows if a.status == "active"),
                 "completed": sum(1 for a in all_rows if a.status == "completed"),
             },
+            **meta,
         }
     )
 
@@ -356,14 +377,16 @@ def list_sessions():
         q = q.filter_by(status=status)
     rows = q.order_by(LearningSession.scheduled_at.desc()).all()
     all_rows = LearningSession.query.all()
+    page_rows, meta = _paginate_rows(rows)
     return ok(
         {
-            "sessions": [s.to_dict() for s in rows],
+            "sessions": [s.to_dict() for s in page_rows],
             "stats": {
                 "total": len(all_rows),
                 "completed": sum(1 for s in all_rows if s.status == "completed"),
                 "upcoming": sum(1 for s in all_rows if s.status in {"upcoming", "rescheduled"}),
             },
+            **meta,
         }
     )
 
@@ -510,14 +533,16 @@ def list_feedback():
     rows = q.order_by(Feedback.created_at.desc()).all()
     all_rows = Feedback.query.all()
     avg = round(sum(r.rating for r in all_rows) / len(all_rows), 2) if all_rows else 0.0
+    page_rows, meta = _paginate_rows(rows)
     return ok(
         {
-            "feedback": [r.to_dict() for r in rows],
+            "feedback": [r.to_dict() for r in page_rows],
             "stats": {
                 "total": len(all_rows),
                 "average": avg,
                 "pending": sum(1 for r in all_rows if r.status == "pending"),
             },
+            **meta,
         }
     )
 
@@ -579,8 +604,9 @@ def update_settings():
 @admin_bp.get("/audit-logs")
 @admin_required
 def audit_logs():
-    rows = AdminAuditLog.query.order_by(AdminAuditLog.created_at.desc()).limit(200).all()
-    return ok({"logs": [r.to_dict() for r in rows]})
+    rows = AdminAuditLog.query.order_by(AdminAuditLog.created_at.desc()).limit(500).all()
+    page_rows, meta = _paginate_rows(rows)
+    return ok({"logs": [r.to_dict() for r in page_rows], **meta})
 
 
 # --- Safe CSV Exports ---

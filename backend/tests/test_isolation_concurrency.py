@@ -260,3 +260,27 @@ def test_concurrent_credit_confirm_only_settles_once(tmp_path):
         assert c_a_check.get("/api/balance/summary").get_json()["data"]["summary"]["available"] == 14
         db.session.remove()
         db.engine.dispose()
+
+
+def test_admin_list_pagination(app):
+    """Admin list endpoints support backward-compatible ?page=&perPage= pagination."""
+    for idx in range(5):
+        signup_and_client(app, f"Page Student {idx}", f"ps{idx}@test.edu")
+
+    admin_c = app.test_client()
+    assert admin_c.post("/api/auth/login", json={"email": "admin@lumora.demo", "password": "ChangeMe123!"}).status_code == 200
+
+    p1 = admin_c.get("/api/admin/students?page=1&perPage=2").get_json()["data"]
+    assert len(p1["students"]) == 2
+    assert p1["page"] == 1
+    assert p1["perPage"] == 2
+    assert p1["totalFiltered"] == 5
+
+    p3 = admin_c.get("/api/admin/students?page=3&perPage=2").get_json()["data"]
+    assert len(p3["students"]) == 1
+
+    # Invalid pagination parameters fall back gracefully instead of 500
+    bad = admin_c.get("/api/admin/students?page=abc&perPage=-5")
+    assert bad.status_code == 200
+    assert len(bad.get_json()["data"]["students"]) == 1
+
