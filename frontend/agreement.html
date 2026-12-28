@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F3F0E7">
+    <meta name="description" content="Create and manage your Lumora Exchange learning agreements.">
+
+    <title>Exchange Agreement | Lumora Exchange</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="agreement.css">
+</head>
+
+<body>
+
+    <a href="#mainContent" class="skip-link">Skip to main content</a>
+
+    <div class="ambient-background" aria-hidden="true">
+        <span class="ambient-blob blob-yellow"></span>
+        <span class="ambient-blob blob-blue"></span>
+        <span class="ambient-blob blob-red"></span>
+        <span class="ambient-blob blob-green"></span>
+    </div>
+
+    <!-- NAVIGATION -->
+    <header class="navbar">
+
+        <a href="index.html" class="brand">
+            <span class="brand-mark" aria-hidden="true">
+                <i></i><i></i><i></i><i></i>
+            </span>
+
+            <span>Lumora<span class="brand-light"> Exchange</span></span>
+        </a>
+
+        <a href="matches.html" class="back-link">
+            ← Partnerships
+        </a>
+
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="profile.html">My Profile</a>
+            <a href="matches.html">Find Matches</a>
+            <a href="agreement.html" aria-current="page">Agreements</a>
+            <a href="exchange.html">Learning Workspace</a>
+            <a href="doubt.html">AI Assistant</a>
+            <a href="notifications.html">Notifications</a>
+            <a href="balance.html">Exchange Balance</a>
+            <a href="admin.html">Admin Dashboard</a>
+        </nav>
+
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="container" id="mainContent">
+
+        <!-- HERO -->
+        <section class="hero">
+
+            <div class="eyebrow">
+                <span class="eyebrow-stud"></span>
+                BUILD TRUST • SHARE KNOWLEDGE
+            </div>
+
+            <h1>Exchange <span>Agreement.</span></h1>
+
+            <p>
+                Set clear expectations, agree on learning goals
+                and build a stronger partnership together.
+            </p>
+
+        </section>
+
+        <!-- SESSION ACCOUNT -->
+        <section class="demo-panel">
+
+            <div class="demo-information">
+                <span class="section-tag">YOUR SESSION</span>
+
+                <h2>Review as a student</h2>
+
+                <p>
+                    Both partners confirm the same server-stored
+                    agreement from their own accounts.
+                </p>
+            </div>
+
+            <div class="account-switcher" aria-label="Session actions">
+
+                <a href="profile.html" class="account-btn active">My Profile</a>
+
+                <button type="button" class="account-btn" id="logoutBtn">
+                    Log Out
+                </button>
+
+            </div>
+
+            <p class="active-account" id="activeAccount" aria-live="polite">
+                Loading your session…
+            </p>
+
+        </section>
+
+        <!-- WORKSPACE -->
+        <section class="workspace">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="section-tag">YOUR CONNECTION</span>
+                    <h2>Select a partnership</h2>
+                </div>
+
+                <span class="heading-icon" aria-hidden="true">🤝</span>
+
+            </div>
+
+            <!-- PARTNERSHIP SELECTOR -->
+            <div class="panel partnership-selector">
+
+                <label for="partnershipSelect">
+                    Accepted partnership
+                </label>
+
+                <select id="partnershipSelect">
+                    <option value="">Loading partnerships...</option>
+                </select>
+
+                <p class="helper-text" id="partnershipMessage">
+                    Agreements can only be created for accepted partnerships.
+                </p>
+
+            </div>
+
+            <!-- AGREEMENT AREA -->
+            <div id="agreementArea" hidden>
+
+                <!-- PARTNER INFORMATION -->
+                <div class="partner-card panel">
+
+                    <div class="partner-person">
+
+                        <div class="avatar avatar-blue" id="currentAvatar">
+                            A
+                        </div>
+
+                        <div>
+                            <span class="small-label">YOU</span>
+                            <h3 id="currentName">Loading…</h3>
+                        </div>
+
+                    </div>
+
+                    <div class="exchange-symbol" aria-hidden="true">
+                        ⇄
+                    </div>
+
+                    <div class="partner-person">
+
+                        <div class="avatar avatar-red" id="partnerAvatar">
+                            S
+                        </div>
+
+                        <div>
+                            <span class="small-label">YOUR PARTNER</span>
+                            <h3 id="partnerName">Loading…</h3>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- STATUS -->
+                <div class="status-panel panel">
+
+                    <div>
+                        <span class="section-tag">AGREEMENT STATUS</span>
+
+                        <h2 id="agreementStatus">
+                            Not created yet
+                        </h2>
+
+                        <p id="agreementStatusText">
+                            Create an agreement to define your exchange.
+                        </p>
+                    </div>
+
+                    <span class="status-badge" id="statusBadge">
+                        NOT STARTED
+                    </span>
+
+                </div>
+
+                <!-- AGREEMENT FORM -->
+                <form id="agreementForm" class="panel">
+
+                    <!-- STEP 1 -->
+                    <div class="section-heading">
+
+                        <div>
+                            <span class="section-tag">STEP 01</span>
+                            <h2>Learning goals</h2>
+                            <p>What will both students achieve?</p>
+                        </div>
+
+                        <span class="heading-icon" aria-hidden="true">🎯</span>
+
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="field">
+                            <label for="teachSkill">You will teach</label>
+                            <input type="text" id="teachSkill" readonly>
+                        </div>
+
+                        <div class="field">
+                            <label for="learnSkill">You will learn</label>
+                            <input type="text" id="learnSkill" readonly>
+                        </div>
+
+                        <div class="field full-width">
+
+                            <label for="learningGoals">
+                                Shared learning goals
+                            </label>
+
+                            <textarea
+                                id="learningGoals"
+                                rows="4"
+                                maxlength="1000"
+                                placeholder="Describe what you both want to achieve..."
+                                required>
+                            </textarea>
+
+                            <span class="field-hint">
+                                Maximum 1000 characters.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <!-- STEP 2 -->
+                    <div class="section-heading subsection-heading">
+
+                        <div>
+                            <span class="section-tag">STEP 02</span>
+                            <h2>Commitment</h2>
+                            <p>Agree on a realistic learning routine.</p>
+                        </div>
+
+                        <span class="heading-icon" aria-hidden="true">🧱</span>
+
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="field">
+
+                            <label for="duration">
+                                Agreement duration
+                            </label>
+
+                            <select id="duration" required>
+                                <option value="">Choose duration</option>
+                                <option value="2 weeks">2 weeks</option>
+                                <option value="4 weeks">4 weeks</option>
+                                <option value="6 weeks">6 weeks</option>
+                                <option value="8 weeks">8 weeks</option>
+                                <option value="12 weeks">12 weeks</option>
+                            </select>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="sessionsPerWeek">
+                                Sessions per week
+                            </label>
+
+                            <select id="sessionsPerWeek" required>
+                                <option value="">Choose frequency</option>
+                                <option value="1">1 session</option>
+                                <option value="2">2 sessions</option>
+                                <option value="3">3 sessions</option>
+                                <option value="4">4 sessions</option>
+                                <option value="5">5 sessions</option>
+                            </select>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="sessionLength">
+                                Session length
+                            </label>
+
+                            <select id="sessionLength" required>
+                                <option value="">Choose length</option>
+                                <option value="30 minutes">30 minutes</option>
+                                <option value="45 minutes">45 minutes</option>
+                                <option value="60 minutes">60 minutes</option>
+                                <option value="90 minutes">90 minutes</option>
+                            </select>
+
+                        </div>
+
+                        <div class="field">
+
+                            <label for="meetingPlatform">
+                                Meeting platform
+                            </label>
+
+                            <input
+                                type="text"
+                                id="meetingPlatform"
+                                value="Google Meet"
+                                readonly>
+
+                        </div>
+
+                    </div>
+
+                    <!-- STEP 3 -->
+                    <div class="section-heading subsection-heading">
+
+                        <div>
+                            <span class="section-tag">STEP 03</span>
+                            <h2>Partnership expectations</h2>
+                            <p>Establish healthy collaboration rules.</p>
+                        </div>
+
+                        <span class="heading-icon" aria-hidden="true">🤝</span>
+
+                    </div>
+
+                    <fieldset class="rules-fieldset">
+
+                        <legend>Both students must accept all five rules.</legend>
+
+                        <div class="rules-list">
+
+                            <label>
+                                <input type="checkbox"
+                                       class="agreement-rule"
+                                       value="Respect each other's time">
+                                <span>Respect each other's time.</span>
+                            </label>
+
+                            <label>
+                                <input type="checkbox"
+                                       class="agreement-rule"
+                                       value="Attend agreed learning sessions">
+                                <span>Attend agreed learning sessions.</span>
+                            </label>
+
+                            <label>
+                                <input type="checkbox"
+                                       class="agreement-rule"
+                                       value="Communicate schedule changes early">
+                                <span>Communicate schedule changes early.</span>
+                            </label>
+
+                            <label>
+                                <input type="checkbox"
+                                       class="agreement-rule"
+                                       value="Give constructive feedback">
+                                <span>Give constructive feedback.</span>
+                            </label>
+
+                            <label>
+                                <input type="checkbox"
+                                       class="agreement-rule"
+                                       value="Maintain respectful communication">
+                                <span>Maintain respectful communication.</span>
+                            </label>
+
+                        </div>
+
+                    </fieldset>
+
+                    <div class="field full-width additional-field">
+
+                        <label for="additionalNotes">
+                            Additional expectations (optional)
+                        </label>
+
+                        <textarea
+                            id="additionalNotes"
+                            rows="3"
+                            maxlength="600"
+                            placeholder="Add any other expectations you both want to follow...">
+                        </textarea>
+
+                    </div>
+
+                    <!-- FORM ACTIONS -->
+                    <div class="form-actions">
+
+                        <button type="submit"
+                                class="primary-button"
+                                id="saveAgreement">
+                            Create Agreement →
+                        </button>
+
+                        <button type="button"
+                                class="secondary-button"
+                                id="resetAgreement">
+                            Reset Form
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <!-- MUTUAL CONFIRMATION -->
+                <section class="confirmation-panel panel">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <span class="section-tag">STEP 04</span>
+                            <h2>Mutual confirmation</h2>
+                            <p>
+                                Both students must review and confirm
+                                the same agreement.
+                            </p>
+                        </div>
+
+                        <span class="heading-icon" aria-hidden="true">✍️</span>
+
+                    </div>
+
+                    <div class="confirmation-grid">
+
+                        <article class="confirmation-card">
+
+                            <span class="confirmation-icon">🧑‍🎓</span>
+
+                            <h3 id="confirmNameA">Student A</h3>
+
+                            <span class="confirmation-status"
+                                  id="confirmStatusA">
+                                Waiting
+                            </span>
+
+                        </article>
+
+                        <article class="confirmation-card">
+
+                            <span class="confirmation-icon">🧑‍🎓</span>
+
+                            <h3 id="confirmNameB">Student B</h3>
+
+                            <span class="confirmation-status"
+                                  id="confirmStatusB">
+                                Waiting
+                            </span>
+
+                        </article>
+
+                    </div>
+
+                    <p class="confirmation-note"
+                       id="confirmationNote"
+                       aria-live="polite">
+                        Create an agreement before confirming.
+                    </p>
+
+                    <button type="button"
+                            class="primary-button"
+                            id="confirmAgreement"
+                            disabled>
+                        I Agree to These Terms
+                    </button>
+
+                    <button type="button"
+                            class="danger-button"
+                            id="cancelAgreement"
+                            hidden>
+                        Cancel Agreement
+                    </button>
+
+                </section>
+
+            </div>
+
+            <!-- EMPTY STATE -->
+            <div class="empty-state panel" id="emptyPartnership" hidden>
+
+                <span aria-hidden="true">🧩</span>
+
+                <h2>No accepted partnerships yet</h2>
+
+                <p>
+                    Accept an exchange request in Find Matches
+                    before creating an agreement.
+                </p>
+
+                <a href="matches.html" class="primary-button">
+                    Go to Find Matches →
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- TOAST -->
+    <div class="toast"
+         id="toast"
+         role="status"
+         aria-live="polite">
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+
+        <strong>Lumora Exchange.</strong>
+
+        <span>Learn Together. Grow Together.</span>
+
+        <span>© 2026 Lumora Exchange</span>
+
+    </footer>
+
+    <script src="api.js"></script>
+    <script src="agreement.js"></script>
+
+</body>
+</html>

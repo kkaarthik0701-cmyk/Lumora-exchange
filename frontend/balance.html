@@ -1,0 +1,706 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F3F0E7">
+
+    <title>Exchange Balance | Lumora Exchange</title>
+
+    <meta name="description"
+          content="Track your Lumora Exchange credits, completed skill exchanges and learning rewards.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="balance.css">
+</head>
+
+<body>
+
+    <!-- BACKGROUND -->
+    <div class="ambient-background" aria-hidden="true">
+        <div class="ambient-blob blob-yellow"></div>
+        <div class="ambient-blob blob-blue"></div>
+        <div class="ambient-blob blob-red"></div>
+        <div class="ambient-blob blob-green"></div>
+    </div>
+
+    <div class="floating-bricks" aria-hidden="true">
+        <span class="floating-stud stud-one"></span>
+        <span class="floating-stud stud-two"></span>
+        <span class="floating-stud stud-three"></span>
+        <span class="floating-stud stud-four"></span>
+        <span class="floating-stud stud-five"></span>
+    </div>
+
+    <!-- NAVIGATION -->
+    <header class="navbar glass">
+
+        <a href="index.html" class="brand">
+            <span class="brand-mark">
+                <i></i><i></i><i></i><i></i>
+            </span>
+
+            <span class="brand-text">
+                Lumora<span>Exchange</span>
+            </span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="matches.html">Find Matches</a>
+            <a href="agreement.html">Agreements</a>
+            <a href="exchange.html">Workspace</a>
+            <a href="notifications.html">Notifications</a>
+            <a href="balance.html" class="active">Balance</a>
+        </nav>
+
+        <a href="index.html" class="back-button">
+            ← Back Home
+        </a>
+
+    </header>
+
+
+    <main class="container">
+
+        <!-- HERO -->
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <span class="eyebrow">
+                    <span class="status-dot"></span>
+                    YOUR SKILL EXCHANGE WALLET
+                </span>
+
+                <h1>
+                    Your Skills.
+                    <span>Your Credits.</span>
+                    Your Growth.
+                </h1>
+
+                <p>
+                    Every skill you share creates value.
+                    Track your teaching rewards, learning expenses
+                    and your journey towards becoming a better learner.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="#wallet" class="primary-button">
+                        View My Balance →
+                    </a>
+
+                    <a href="#transactions" class="secondary-button">
+                        Transaction History
+                    </a>
+                </div>
+
+                <div class="credit-rule">
+                    <span class="rule-icon">🧱</span>
+
+                    <div>
+                        <strong>Learn fairly. Share generously.</strong>
+                        <p>30 minutes of teaching = 2 exchange credits.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- LEGO ART -->
+            <div class="hero-art">
+
+                <div class="floating-brick yellow-brick">
+                    <i></i><i></i><i></i>
+                </div>
+
+                <div class="floating-brick blue-brick">
+                    <i></i><i></i><i></i>
+                </div>
+
+                <div class="floating-brick green-brick">
+                    <i></i><i></i><i></i>
+                </div>
+
+                <div class="coin-display">
+                    <div class="coin">L</div>
+                    <strong>SKILL CREDITS</strong>
+                    <span>Earn by teaching</span>
+                </div>
+
+                <div class="hero-art-label">
+                    <span>01</span>
+                    <strong>Knowledge has value.</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SESSION ACCOUNT -->
+        <section class="account-bar glass">
+
+            <div>
+                <span class="small-label">CURRENT ACCOUNT</span>
+                <h3 id="accountName">Loading…</h3>
+                <p id="accountDescription">
+                    Your personal exchange wallet
+                </p>
+            </div>
+
+            <div class="account-control">
+                <label>Authenticated session</label>
+
+                <button type="button" id="logoutBtn" class="export-button">
+                    Log Out
+                </button>
+            </div>
+
+        </section>
+
+
+        <!-- WALLET OVERVIEW -->
+        <section class="section" id="wallet">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-tag">YOUR WALLET</span>
+                    <h2>Exchange Balance</h2>
+                    <p>Everything you earn and spend, in one place.</p>
+                </div>
+
+                <span class="live-badge">
+                    <span></span> LIVE WALLET
+                </span>
+            </div>
+
+
+            <!-- MAIN BALANCE CARD -->
+            <article class="balance-card">
+
+                <div class="balance-card-top">
+                    <div>
+                        <span>AVAILABLE BALANCE</span>
+                        <p>Your spendable skill credits</p>
+                    </div>
+
+                    <div class="wallet-symbol">L</div>
+                </div>
+
+                <div class="balance-amount">
+                    <span id="availableBalance">0</span>
+                    <span class="credit-unit">LC</span>
+                </div>
+
+                <div class="balance-card-bottom">
+                    <span>✦ Lumora Credits</span>
+                    <span id="balanceStatus">Ready to exchange</span>
+                </div>
+
+                <div class="balance-decoration brick-decoration">
+                    <i></i><i></i><i></i><i></i>
+                </div>
+
+            </article>
+
+
+            <!-- STATISTICS -->
+            <div class="stats-grid">
+
+                <article class="stat-card earned-card">
+                    <div class="stat-top">
+                        <span class="stat-icon">↗</span>
+                        <span class="stat-trend">TEACHING</span>
+                    </div>
+
+                    <h3 id="totalEarned">0</h3>
+                    <p>Total Credits Earned</p>
+                    <span class="stat-note">From sharing your skills</span>
+                </article>
+
+
+                <article class="stat-card spent-card">
+                    <div class="stat-top">
+                        <span class="stat-icon">↙</span>
+                        <span class="stat-trend">LEARNING</span>
+                    </div>
+
+                    <h3 id="totalSpent">0</h3>
+                    <p>Total Credits Spent</p>
+                    <span class="stat-note">For learning new skills</span>
+                </article>
+
+
+                <article class="stat-card pending-card">
+                    <div class="stat-top">
+                        <span class="stat-icon">◷</span>
+                        <span class="stat-trend">PENDING</span>
+                    </div>
+
+                    <h3 id="pendingCredits">0</h3>
+                    <p>Pending Credits</p>
+                    <span class="stat-note">Awaiting completion confirmation</span>
+                </article>
+
+
+                <article class="stat-card sessions-card">
+                    <div class="stat-top">
+                        <span class="stat-icon">✓</span>
+                        <span class="stat-trend">COMPLETED</span>
+                    </div>
+
+                    <h3 id="completedExchanges">0</h3>
+                    <p>Completed Exchanges</p>
+                    <span class="stat-note">Verified wallet transactions</span>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- CREDIT ACTIVITY -->
+        <section class="section activity-section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-tag">YOUR PERFORMANCE</span>
+                    <h2>Credit Activity</h2>
+                    <p>See how your skill-sharing journey is progressing.</p>
+                </div>
+            </div>
+
+            <div class="analytics-grid">
+
+                <article class="analytics-card glass">
+
+                    <div class="card-heading">
+                        <div>
+                            <h3>Monthly Activity</h3>
+                            <p>Credits earned and spent</p>
+                        </div>
+
+                        <span class="chart-icon">▥</span>
+                    </div>
+
+                    <div class="chart-legend">
+                        <span><i class="legend-earned"></i> Earned</span>
+                        <span><i class="legend-spent"></i> Spent</span>
+                    </div>
+
+                    <div class="chart-container" id="monthlyChart"
+                         aria-label="Monthly credit activity chart">
+                    </div>
+
+                </article>
+
+
+                <article class="analytics-card glass performance-card">
+
+                    <div class="card-heading">
+                        <div>
+                            <h3>Exchange Performance</h3>
+                            <p>Your learning contribution</p>
+                        </div>
+                    </div>
+
+                    <div class="performance-circle" id="performanceCircle">
+                        <div>
+                            <strong id="teachingPercentage">0%</strong>
+                            <span>Teaching share</span>
+                        </div>
+                    </div>
+
+                    <div class="performance-details">
+
+                        <div>
+                            <span class="performance-dot dot-earned"></span>
+                            <span>Teaching contribution</span>
+                            <strong id="teachingShare">0</strong>
+                        </div>
+
+                        <div>
+                            <span class="performance-dot dot-spent"></span>
+                            <span>Learning contribution</span>
+                            <strong id="learningShare">0</strong>
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- RECORD EXCHANGE -->
+        <section class="section" id="recordExchange">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-tag">CREDIT MANAGEMENT</span>
+                    <h2>Record Completed Exchange</h2>
+                    <p>Record a completed teaching or learning session with your partner.</p>
+                </div>
+
+                <span class="verified-label">✓ Partnership Required</span>
+            </div>
+
+
+            <div class="record-layout">
+
+                <article class="record-card glass">
+
+                    <form id="exchangeForm">
+
+                        <div class="form-heading">
+                            <span class="form-icon">🧱</span>
+                            <div>
+                                <h3>New Exchange Record</h3>
+                                <p>Only completed sessions can earn or spend credits.</p>
+                            </div>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="partnerSelect">Exchange Partner</label>
+
+                            <select id="partnerSelect" required>
+                                <option value="">Select a partner</option>
+                            </select>
+
+                            <small>Only established partnerships are listed.</small>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="exchangeType">Exchange Type</label>
+
+                            <select id="exchangeType" required>
+                                <option value="teaching">
+                                    I taught my partner
+                                </option>
+
+                                <option value="learning">
+                                    I learned from my partner
+                                </option>
+                            </select>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="skillName">Skill / Session Topic</label>
+
+                            <input
+                                type="text"
+                                id="skillName"
+                                placeholder="Example: Python, UI/UX, Java..."
+                                maxlength="80"
+                                required
+                            >
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="sessionDuration">Session Duration</label>
+
+                            <select id="sessionDuration" required>
+                                <option value="30">30 minutes</option>
+                                <option value="60">60 minutes</option>
+                                <option value="90">90 minutes</option>
+                                <option value="120">120 minutes</option>
+                                <option value="150">150 minutes</option>
+                                <option value="180">180 minutes</option>
+                            </select>
+                        </div>
+
+
+                        <div class="credit-preview">
+
+                            <div>
+                                <span>Estimated credit change</span>
+                                <strong id="creditPreview">+2 LC</strong>
+                            </div>
+
+                            <span id="creditPreviewDescription">
+                                You will earn 2 credits.
+                            </span>
+
+                        </div>
+
+
+                        <label class="confirmation-check">
+                            <input type="checkbox"
+                                   id="completionConfirm"
+                                   required>
+
+                            <span>
+                                I confirm that this learning session has
+                                been completed.
+                            </span>
+                        </label>
+
+
+                        <button type="submit" class="submit-button">
+                            Confirm Completed Exchange →
+                        </button>
+
+                        <p class="form-disclaimer">
+                            Exchanges are logged as pending until your partner
+                            confirms or disputes them on the server.
+                        </p>
+
+                    </form>
+
+                </article>
+
+
+                <aside class="record-info">
+
+                    <div class="info-card yellow-info">
+                        <span>01</span>
+                        <h3>Share Knowledge</h3>
+                        <p>Teach a skill to your exchange partner.</p>
+                    </div>
+
+                    <div class="info-card blue-info">
+                        <span>02</span>
+                        <h3>Earn Credits</h3>
+                        <p>Your wallet receives credits based on completed time.</p>
+                    </div>
+
+                    <div class="info-card green-info">
+                        <span>03</span>
+                        <h3>Keep Growing</h3>
+                        <p>Use your earned credits to learn something new.</p>
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </section>
+
+
+        <!-- PARTNERSHIPS -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-tag">YOUR CONNECTIONS</span>
+                    <h2>Exchange Partnerships</h2>
+                    <p>Your established skill-sharing relationships.</p>
+                </div>
+            </div>
+
+            <div class="partnership-grid" id="partnershipList">
+                <div class="empty-state">
+                    No active partnerships found yet.
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- TRANSACTION HISTORY -->
+        <section class="section" id="transactions">
+
+            <div class="section-heading transaction-heading">
+                <div>
+                    <span class="section-tag">WALLET RECORDS</span>
+                    <h2>Transaction History</h2>
+                    <p>Every credit movement recorded in your wallet.</p>
+                </div>
+
+                <button type="button" id="exportButton"
+                        class="export-button">
+                    ↓ Export CSV
+                </button>
+            </div>
+
+
+            <!-- FILTERS -->
+            <div class="filter-bar glass">
+
+                <div class="search-box">
+                    <span>⌕</span>
+
+                    <input
+                        type="search"
+                        id="transactionSearch"
+                        placeholder="Search skills or partners..."
+                    >
+                </div>
+
+
+                <select id="transactionFilter"
+                        aria-label="Filter transactions">
+
+                    <option value="all">All transactions</option>
+                    <option value="earned">Credits earned</option>
+                    <option value="spent">Credits spent</option>
+
+                </select>
+
+
+                <select id="transactionSort"
+                        aria-label="Sort transactions">
+
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="highest">Highest credits</option>
+                    <option value="lowest">Lowest credits</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="transaction-card glass">
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Transaction</th>
+                                <th>Partner</th>
+                                <th>Date</th>
+                                <th>Duration</th>
+                                <th>Credits</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="transactionBody">
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <div id="transactionEmpty" class="empty-state">
+                    <div class="empty-icon">🧱</div>
+                    <h3>No transactions yet</h3>
+                    <p>Complete your first skill exchange to see your activity here.</p>
+                </div>
+
+
+                <div class="table-footer">
+                    <span id="transactionCount">0 transactions</span>
+
+                    <button type="button" id="loadMoreTransactions" hidden>
+                        Load more
+                    </button>
+
+                    <button type="button" id="clearSearchButton">
+                        Reset filters
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CREDIT RULES -->
+        <section class="section rules-section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-tag">TRANSPARENCY FIRST</span>
+                    <h2>How Lumora Credits Work</h2>
+                    <p>A simple and balanced system for exchanging knowledge.</p>
+                </div>
+            </div>
+
+
+            <div class="rules-grid">
+
+                <article class="rule-card">
+                    <div class="rule-icon yellow-rule">↗</div>
+                    <h3>Earn by Teaching</h3>
+                    <p>Receive 2 credits for every 30 minutes of completed teaching.</p>
+                </article>
+
+                <article class="rule-card">
+                    <div class="rule-icon blue-rule">↙</div>
+                    <h3>Spend by Learning</h3>
+                    <p>Spend 2 credits for every 30 minutes of completed learning.</p>
+                </article>
+
+                <article class="rule-card">
+                    <div class="rule-icon green-rule">✓</div>
+                    <h3>Verified Exchanges</h3>
+                    <p>Every record must be associated with an established partnership.</p>
+                </article>
+
+                <article class="rule-card">
+                    <div class="rule-icon red-rule">♡</div>
+                    <h3>Fair Learning</h3>
+                    <p>Teaching and learning are valued equally in the Lumora community.</p>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="footer">
+
+            <a href="index.html" class="footer-brand">
+                Lumora<span>Exchange</span>
+            </a>
+
+            <p>Build skills. Share knowledge. Grow together.</p>
+
+            <span>© 2026 Lumora Exchange. All rights reserved.</span>
+
+        </footer>
+
+    </main>
+
+
+    <!-- TOAST -->
+    <div id="toast" class="toast" role="status"
+         aria-live="polite"></div>
+
+
+    <!-- CONFIRMATION MODAL -->
+    <div class="modal-overlay" id="confirmationModal"
+         aria-hidden="true">
+
+        <div class="confirmation-modal">
+
+            <div class="modal-success-icon">✓</div>
+
+            <h2>Exchange Recorded!</h2>
+
+            <p id="modalMessage">
+                Your exchange has been recorded successfully.
+            </p>
+
+            <button type="button" id="closeModal">
+                Continue →
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <script src="api.js"></script>
+    <script src="balance.js"></script>
+
+</body>
+</html>

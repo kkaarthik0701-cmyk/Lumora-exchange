@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Environment & secrets (NEVER commit these!)
+.env
+backend/.env
+*.local
+
+# Local databases & uploaded files
+*.db
+*.sqlite
+*.sqlite3
+instance/
+backend/instance/
+backend/uploads/
+!backend/uploads/.gitkeep
+
+# Testing & logs
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

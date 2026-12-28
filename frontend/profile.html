@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Lumora Exchange | Student Profile</title>
+
+    <link rel="stylesheet" href="profile.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="ambient ambient-yellow"></div>
+    <div class="ambient ambient-blue"></div>
+    <div class="ambient ambient-red"></div>
+
+    <nav class="navbar">
+        <a href="index.html" class="brand">
+            <span class="brand-brick">L</span>
+            <span>Lumora <strong>Exchange</strong></span>
+        </a>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="#skills">My Skills</a>
+            <a href="#evidence">My Evidence</a>
+        </div>
+
+        <a href="index.html" class="nav-home">← Home</a>
+    </nav>
+
+
+    <main class="profile-container">
+
+        <header class="page-header">
+            <div>
+                <span class="eyebrow">YOUR LEARNING IDENTITY</span>
+
+                <h1>Build your <span>skill profile.</span></h1>
+
+                <p>
+                    Showcase your talent, share your work and give
+                    potential exchange partners confidence in your skills.
+                </p>
+            </div>
+
+            <button class="btn btn-dark" id="saveProfile">
+                <span>💾</span> Save Profile
+            </button>
+        </header>
+
+
+        <!-- PROFILE CARD -->
+
+        <section class="profile-card glass-card">
+
+            <div class="profile-cover">
+                <div class="cover-brick brick-one"></div>
+                <div class="cover-brick brick-two"></div>
+                <div class="cover-brick brick-three"></div>
+
+                <span class="cover-label">LEARN • SHARE • BUILD</span>
+            </div>
+
+            <div class="profile-main">
+
+                <div class="avatar-container">
+
+                    <div class="avatar" id="avatar">
+                        <span id="avatarInitial">U</span>
+                    </div>
+
+                    <label for="photoInput" class="photo-edit">
+                        ✎
+                    </label>
+
+                    <input type="file"
+                           id="photoInput"
+                           accept="image/png,image/jpeg,image/webp"
+                           hidden>
+
+                </div>
+
+                <div class="profile-info">
+
+                    <span class="profile-badge">
+                        🧱 LUMORA STUDENT
+                    </span>
+
+                    <h2 id="displayName">Your Name</h2>
+
+                    <p id="displayHeadline">
+                        Add your professional headline
+                    </p>
+
+                    <div class="profile-meta">
+                        <span id="displayEducation">🎓 Add education</span>
+                        <span id="displayLocation">📍 Add location</span>
+                    </div>
+
+                </div>
+
+                <div class="profile-completion">
+                    <div class="completion-circle">
+                        <span id="completionPercent">0%</span>
+                    </div>
+
+                    <span>Profile strength</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PROFILE EDITOR -->
+
+        <section class="editor-grid">
+
+            <div class="glass-card editor-card">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">IDENTITY</span>
+                        <h2>About you</h2>
+                    </div>
+
+                    <span class="section-icon">👤</span>
+                </div>
+
+                <form id="profileForm">
+
+                    <div class="form-grid">
+
+                        <div class="field full-width">
+                            <label for="fullName">Full name</label>
+
+                            <input type="text"
+                                   id="fullName"
+                                   placeholder="Your full name">
+                        </div>
+
+                        <div class="field full-width">
+                            <label for="headline">Professional headline</label>
+
+                            <input type="text"
+                                   id="headline"
+                                   placeholder="e.g. Python Developer | Student | Mentor">
+                        </div>
+
+                        <div class="field">
+                            <label for="education">Education</label>
+
+                            <input type="text"
+                                   id="education"
+                                   placeholder="Degree / College">
+                        </div>
+
+                        <div class="field">
+                            <label for="location">Location</label>
+
+                            <input type="text"
+                                   id="location"
+                                   placeholder="City">
+                        </div>
+
+                        <div class="field full-width">
+                            <label for="bio">About me</label>
+
+                            <textarea id="bio"
+                                      rows="4"
+                                      placeholder="Introduce yourself, your experience, your projects and what you enjoy teaching."></textarea>
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <!-- SKILLS -->
+
+            <div class="glass-card editor-card" id="skills">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">YOUR EXPERTISE</span>
+                        <h2>Skills you can teach</h2>
+                    </div>
+
+                    <span class="section-icon">🧩</span>
+                </div>
+
+                <p class="helper-text">
+                    Add the skills you want to exchange with other students.
+                </p>
+
+                <div class="add-skill-row">
+
+                    <input type="text"
+                           id="teachSkillInput"
+                           placeholder="e.g. Python, UI/UX, Java">
+
+                    <button class="btn btn-yellow"
+                            id="addTeachSkill">
+                        + Add
+                    </button>
+
+                </div>
+
+                <div class="skill-list" id="teachSkillList"></div>
+
+
+                <div class="subsection">
+
+                    <h3>Skills you want to learn</h3>
+
+                    <div class="add-skill-row">
+
+                        <input type="text"
+                               id="learnSkillInput"
+                               placeholder="e.g. Machine Learning">
+
+                        <button class="btn btn-blue"
+                                id="addLearnSkill">
+                            + Add
+                        </button>
+
+                    </div>
+
+                    <div class="skill-list" id="learnSkillList"></div>
+
+                </div>
+
+            </div>
+
+
+            <!-- SOCIAL LINKS -->
+
+            <div class="glass-card editor-card">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">ONLINE PRESENCE</span>
+                        <h2>Connect your work</h2>
+                    </div>
+
+                    <span class="section-icon">🌐</span>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="field full-width">
+                        <label for="githubUrl">GitHub profile</label>
+
+                        <input type="url"
+                               id="githubUrl"
+                               placeholder="https://github.com/username">
+                    </div>
+
+                    <div class="field full-width">
+                        <label for="portfolioUrl">Portfolio website</label>
+
+                        <input type="url"
+                               id="portfolioUrl"
+                               placeholder="https://yourportfolio.com">
+                    </div>
+
+                    <div class="field full-width">
+                        <label for="linkedinUrl">LinkedIn profile</label>
+
+                        <input type="url"
+                               id="linkedinUrl"
+                               placeholder="https://linkedin.com/in/username">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- PROJECTS -->
+
+            <div class="glass-card editor-card" id="evidence">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">PROOF OF WORK</span>
+                        <h2>Projects & repositories</h2>
+                    </div>
+
+                    <span class="section-icon">💻</span>
+                </div>
+
+                <p class="helper-text">
+                    Add real projects to demonstrate your skills.
+                </p>
+
+                <div class="project-form">
+
+                    <div class="field">
+                        <label for="projectName">Project name</label>
+
+                        <input type="text"
+                               id="projectName"
+                               placeholder="e.g. AI Image Classifier">
+                    </div>
+
+                    <div class="field">
+                        <label for="projectSkill">Skill demonstrated</label>
+
+                        <input type="text"
+                               id="projectSkill"
+                               placeholder="e.g. Python">
+                    </div>
+
+                    <div class="field">
+                        <label for="projectUrl">Repository / project link</label>
+
+                        <input type="url"
+                               id="projectUrl"
+                               placeholder="https://github.com/username/repo">
+                    </div>
+
+                    <div class="field">
+                        <label for="projectDescription">Description</label>
+
+                        <textarea id="projectDescription"
+                                  rows="2"
+                                  placeholder="What did you build? What did you learn?"></textarea>
+                    </div>
+
+                    <button class="btn btn-red"
+                            id="addProject">
+                        + Add Project
+                    </button>
+
+                </div>
+
+                <div class="project-list" id="projectList"></div>
+
+            </div>
+
+
+            <!-- CERTIFICATES AND EVIDENCE -->
+
+            <div class="glass-card editor-card full-width" id="certificates">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">SKILL CREDIBILITY</span>
+                        <h2>Certificates & evidence</h2>
+                    </div>
+
+                    <span class="section-icon">🏆</span>
+                </div>
+
+                <p class="helper-text">
+                    Upload certificates, assessment documents or other
+                    supporting files to showcase your achievements.
+                </p>
+
+                <div class="upload-zone">
+
+                    <div class="upload-icon">📁</div>
+
+                    <h3>Upload your evidence</h3>
+
+                    <p>
+                        PDF, images or other supporting documents.
+                    </p>
+
+                    <label for="evidenceInput" class="btn btn-green">
+                        Select Files
+                    </label>
+
+                    <input type="file"
+                           id="evidenceInput"
+                           accept=".pdf,.png,.jpg,.jpeg,.webp"
+                           multiple
+                           hidden>
+
+                </div>
+
+                <div class="evidence-list" id="evidenceList"></div>
+
+            </div>
+
+
+            <!-- PROFILE PREVIEW -->
+
+            <div class="glass-card editor-card full-width">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">PARTNER VIEW</span>
+                        <h2>Public profile links</h2>
+                    </div>
+
+                    <span class="section-icon">👀</span>
+                </div>
+
+                <p class="helper-text">
+                    This is the information you can eventually make
+                    visible to other exchange students.
+                </p>
+
+                <div class="preview-links" id="previewLinks">
+
+                    <p class="helper-text">
+                        Your GitHub, portfolio and project links will
+                        appear here after you save your profile.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ACCOUNT SECURITY & FEEDBACK -->
+
+        <section class="editor-grid">
+
+            <div class="glass-card editor-card">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">ACCOUNT SECURITY</span>
+                        <h2>Change password</h2>
+                    </div>
+                    <span class="section-icon">🔒</span>
+                </div>
+
+                <p class="helper-text">
+                    Use at least 8 characters with an uppercase letter, a lowercase letter,
+                    a number and a symbol.
+                </p>
+
+                <form id="changePasswordForm" class="form-grid">
+
+                    <div class="field full-width">
+                        <label for="currentPassword">Current password</label>
+                        <input type="password" id="currentPassword" autocomplete="current-password" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="newPassword">New password</label>
+                        <input type="password" id="newPassword" autocomplete="new-password" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="confirmNewPassword">Confirm new password</label>
+                        <input type="password" id="confirmNewPassword" autocomplete="new-password" required>
+                    </div>
+
+                    <div class="full-width">
+                        <button type="submit" class="btn btn-dark" id="changePasswordButton">
+                            🔑 Update Password
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div class="glass-card editor-card">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">STUDENT VOICE</span>
+                        <h2>Share feedback</h2>
+                    </div>
+                    <span class="section-icon">☆</span>
+                </div>
+
+                <p class="helper-text">
+                    Tell the Lumora team about your experience. Feedback is sent to the
+                    server and reviewed in the admin dashboard.
+                </p>
+
+                <form id="feedbackForm" class="form-grid">
+
+                    <div class="field">
+                        <label for="feedbackCategory">Category</label>
+                        <select id="feedbackCategory">
+                            <option value="platform">Platform</option>
+                            <option value="ai">AI Assistant</option>
+                            <option value="session">Sessions</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="feedbackRating">Rating</label>
+                        <select id="feedbackRating">
+                            <option value="5">★★★★★ — Excellent</option>
+                            <option value="4">★★★★☆ — Good</option>
+                            <option value="3">★★★☆☆ — Okay</option>
+                            <option value="2">★★☆☆☆ — Needs work</option>
+                            <option value="1">★☆☆☆☆ — Poor</option>
+                        </select>
+                    </div>
+
+                    <div class="field full-width">
+                        <label for="feedbackMessage">Your feedback</label>
+                        <textarea id="feedbackMessage" rows="4" maxlength="1000"
+                                  placeholder="What worked well? What should we improve?" required></textarea>
+                    </div>
+
+                    <div class="full-width">
+                        <button type="submit" class="btn btn-blue" id="feedbackSubmitButton">
+                            ✉ Send Feedback
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+
+        <footer class="profile-footer">
+
+            <p>
+                <span class="footer-brick">🧱</span>
+                Lumora Exchange — Skills are meant to be shared.
+            </p>
+
+        </footer>
+
+    </main>
+
+
+    <div class="toast" id="toast"></div>
+
+    <script src="api.js"></script>
+    <script src="profile.js"></script>
+
+</body>
+</html>

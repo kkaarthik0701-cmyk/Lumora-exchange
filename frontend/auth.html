@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F3F0E7">
+
+    <title>Join Lumora Exchange</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="auth.css">
+</head>
+
+<body>
+
+    <!-- Ambient background -->
+    <div class="ambient">
+        <div class="blob blob-yellow"></div>
+        <div class="blob blob-blue"></div>
+        <div class="blob blob-red"></div>
+        <div class="blob blob-green"></div>
+    </div>
+
+    <!-- Floating decorations -->
+    <div class="decorations" aria-hidden="true">
+        <div class="floating-brick fb1"></div>
+        <div class="floating-brick fb2"></div>
+        <div class="floating-brick fb3"></div>
+        <div class="floating-brick fb4"></div>
+        <div class="floating-brick fb5"></div>
+    </div>
+
+
+    <!-- TOP NAV -->
+    <header class="auth-navbar">
+
+        <a href="index.html" class="brand">
+
+            <span class="brand-logo">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </span>
+
+            <span class="brand-name">
+                Lumora<span>Exchange</span>
+            </span>
+
+        </a>
+
+        <a href="index.html" class="back-home">
+            <span>←</span> Back to home
+        </a>
+
+    </header>
+
+
+    <!-- AUTH MAIN -->
+    <main class="auth-main">
+
+        <section class="auth-layout">
+
+
+            <!-- LEFT VISUAL -->
+            <aside class="auth-visual">
+
+                <div class="visual-content">
+
+                    <div class="visual-badge">
+                        <span class="badge-stud"></span>
+                        BUILD YOUR FUTURE
+                    </div>
+
+                    <h1>
+                        Every skill
+                        <span>starts with</span>
+                        <span class="yellow-text">
+                            a connection.
+                        </span>
+                    </h1>
+
+                    <p>
+                        Share what you know. Learn what you love.
+                        Build your future, one skill at a time.
+                    </p>
+
+                </div>
+
+
+                <!-- LEGO illustration -->
+                <div class="lego-illustration">
+
+                    <div class="auth-brick brick-red">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="auth-brick brick-blue">
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="auth-brick brick-yellow">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="auth-brick brick-green">
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                </div>
+
+
+                <div class="visual-note glass-note">
+
+                    <span class="note-icon">✦</span>
+
+                    <div>
+                        <strong>Knowledge has no limits.</strong>
+                        <small>Start building together.</small>
+                    </div>
+
+                </div>
+
+
+                <div class="visual-orbit orbit-one"></div>
+                <div class="visual-orbit orbit-two"></div>
+
+            </aside>
+
+
+
+            <!-- RIGHT AUTH PANEL -->
+            <section class="auth-card glass">
+
+
+                <!-- FORM HEADER -->
+                <div class="auth-header">
+
+                    <div class="small-brand">
+                        <span class="small-brand-stud"></span>
+                        <span>THE SKILL EXCHANGE</span>
+                    </div>
+
+                    <h2 id="authTitle">
+                        Create your account
+                    </h2>
+
+                    <p id="authSubtitle">
+                        Start your journey of learning and sharing.
+                    </p>
+
+                </div>
+
+
+                <!-- AUTH TABS -->
+                <div class="auth-tabs" id="authTabs">
+
+                    <button class="auth-tab active"
+                            id="signupTab"
+                            type="button">
+                        Sign Up
+                    </button>
+
+                    <button class="auth-tab"
+                            id="loginTab"
+                            type="button">
+                        Login
+                    </button>
+
+                </div>
+
+
+                <!-- SIGN UP FORM -->
+                <form id="signupForm" class="auth-form">
+
+                    <div class="form-group">
+
+                        <label for="signupName">
+                            Full name
+                        </label>
+
+                        <div class="input-wrap">
+
+                            <span class="input-icon">✦</span>
+
+                            <input
+                                type="text"
+                                id="signupName"
+                                placeholder="Enter your full name"
+                                autocomplete="name"
+                                required
+                                minlength="2">
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="signupEmail">
+                            Email address
+                        </label>
+
+                        <div class="input-wrap">
+
+                            <span class="input-icon">✉</span>
+
+                            <input
+                                type="email"
+                                id="signupEmail"
+                                placeholder="you@example.com"
+                                autocomplete="email"
+                                required>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="signupPassword">
+                            Password
+                        </label>
+
+                        <div class="input-wrap">
+
+                            <span class="input-icon">◆</span>
+
+                            <input
+                                type="password"
+                                id="signupPassword"
+                                placeholder="Create a strong password"
+                                autocomplete="new-password"
+                                required
+                                minlength="8">
+
+                            <button class="password-toggle"
+                                    type="button"
+                                    data-target="signupPassword"
+                                    aria-label="Toggle password visibility">
+                                ◉
+                            </button>
+
+                        </div>
+
+                        <div class="password-strength">
+
+                            <div class="strength-bars">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                            <span id="strengthText">
+                                Password strength
+                            </span>
+
+                        </div>
+
+                        <ul class="password-rules" id="passwordRules">
+
+                            <li id="ruleLength">
+                                At least 8 characters
+                            </li>
+
+                            <li id="ruleUpper">
+                                One uppercase letter
+                            </li>
+
+                            <li id="ruleLower">
+                                One lowercase letter
+                            </li>
+
+                            <li id="ruleNumber">
+                                One number
+                            </li>
+
+                            <li id="ruleSpecial">
+                                One special character
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="confirmPassword">
+                            Confirm password
+                        </label>
+
+                        <div class="input-wrap">
+
+                            <span class="input-icon">◆</span>
+
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                placeholder="Re-enter your password"
+                                autocomplete="new-password"
+                                required>
+
+                            <button class="password-toggle"
+                                    type="button"
+                                    data-target="confirmPassword"
+                                    aria-label="Toggle confirm password visibility">
+                                ◉
+                            </button>
+
+                        </div>
+
+                        <small id="passwordMatch"
+                               class="validation-message">
+                        </small>
+
+                    </div>
+
+
+                    <label class="terms">
+
+                        <input type="checkbox"
+                               id="termsCheckbox"
+                               required>
+
+                        <span>
+                            I agree to the Terms of Service
+                            and Privacy Policy.
+                        </span>
+
+                    </label>
+
+
+                    <button type="submit"
+                            class="submit-btn">
+
+                        <span>Create account</span>
+                        <span class="submit-arrow">↗</span>
+
+                    </button>
+
+
+                    <div class="divider-text">
+                        <span>OR</span>
+                    </div>
+
+
+                    <button type="button"
+                            class="otp-button"
+                            id="signupOtpButton">
+                        <span>✉</span>
+                        Verify using OTP
+                    </button>
+
+
+                    <p class="form-footer">
+                        Already have an account?
+
+                        <button type="button"
+                                class="text-button"
+                                id="switchToLogin">
+                            Login
+                        </button>
+                    </p>
+
+                </form>
+
+
+
+                <!-- LOGIN FORM -->
+                <form id="loginForm"
+                      class="auth-form hidden">
+
+                    <div class="form-group">
+
+                        <label for="loginEmail">
+                            Email address
+                        </label>
+
+                        <div class="input-wrap">
+
+                            <span class="input-icon">✉</span>
+
+                            <input
+                                type="email"
+                                id="loginEmail"
+                                placeholder="you@example.com"
+                                autocomplete="email"
+                                required>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <div class="label-row">
+
+                            <label for="loginPassword">
+                                Password
+                            </label>
+
+                            <button type="button"
+                                    class="text-button"
+                                    id="forgotPasswordButton">
+                                Forgot password?
+                            </button>
+
+                        </div>
+
+                        <div class="input-wrap">
+
+                            <span class="input-icon">◆</span>
+
+                            <input
+                                type="password"
+                                id="loginPassword"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required>
+
+                            <button class="password-toggle"
+                                    type="button"
+                                    data-target="loginPassword"
+                                    aria-label="Toggle password visibility">
+                                ◉
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <label class="terms login-remember">
+
+                        <input type="checkbox"
+                               id="rememberMe">
+
+                        <span>
+                            Remember me
+                        </span>
+
+                    </label>
+
+
+                    <button type="submit"
+                            class="submit-btn">
+
+                        <span>Login to Lumora</span>
+                        <span class="submit-arrow">↗</span>
+
+                    </button>
+
+
+                    <div class="divider-text">
+                        <span>OR</span>
+                    </div>
+
+
+                    <button type="button"
+                            class="otp-button"
+                            id="loginOtpButton">
+                        <span>✉</span>
+                        Login using OTP
+                    </button>
+
+
+                    <p class="form-footer">
+                        Don't have an account?
+
+                        <button type="button"
+                                class="text-button"
+                                id="switchToSignup">
+                            Sign up
+                        </button>
+                    </p>
+
+                </form>
+
+
+
+                <!-- FORGOT PASSWORD -->
+                <form id="forgotForm"
+                      class="auth-form hidden">
+
+                    <div class="forgot-illustration">
+                        <div class="forgot-brick">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <h3 class="forgot-heading">
+                        Reset your password
+                    </h3>
+
+                    <p class="forgot-description">
+                        Enter your registered email address.
+                        If the account exists, a password reset
+                        link can be sent to it.
+                    </p>
+
+
+                    <div class="form-group">
+
+                        <label for="resetEmail">
+                            Email address
+                        </label>
+
+                        <div class="input-wrap">
+
+                            <span class="input-icon">✉</span>
+
+                            <input
+                                type="email"
+                                id="resetEmail"
+                                placeholder="you@example.com"
+                                autocomplete="email"
+                                required>
+
+                        </div>
+
+                    </div>
+
+
+                    <button type="submit"
+                            class="submit-btn">
+
+                        <span>Request reset link</span>
+                        <span class="submit-arrow">↗</span>
+
+                    </button>
+
+
+                    <p class="form-footer">
+
+                        <button type="button"
+                                class="text-button"
+                                id="backToLogin">
+                            ← Back to login
+                        </button>
+
+                    </p>
+
+                </form>
+
+
+
+                <!-- OTP FORM -->
+                <form id="otpForm"
+                      class="auth-form hidden">
+
+                    <div class="forgot-illustration">
+                        <div class="forgot-brick">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <h3 class="forgot-heading">
+                        Verify your email
+                    </h3>
+
+                    <p class="forgot-description">
+                        Enter your email address to continue
+                        with the OTP verification interface.
+                    </p>
+
+
+                    <div class="form-group">
+
+                        <label for="otpEmail">
+                            Email address
+                        </label>
+
+                        <div class="input-wrap">
+
+                            <span class="input-icon">✉</span>
+
+                            <input
+                                type="email"
+                                id="otpEmail"
+                                placeholder="you@example.com"
+                                autocomplete="email"
+                                required>
+
+                        </div>
+
+                    </div>
+
+
+                    <button type="submit"
+                            class="submit-btn">
+
+                        <span>Continue to OTP</span>
+                        <span class="submit-arrow">↗</span>
+
+                    </button>
+
+
+                    <div class="otp-entry hidden"
+                         id="otpEntry">
+
+                        <label for="otpCode">
+                            Enter 6-digit OTP
+                        </label>
+
+                        <input
+                            type="text"
+                            inputmode="numeric"
+                            maxlength="6"
+                            id="otpCode"
+                            placeholder="000000">
+
+                        <button type="button"
+                                class="submit-btn"
+                                id="verifyOtpButton">
+                            Verify OTP
+                        </button>
+
+                        <button type="button"
+                                class="text-button"
+                                id="resendOtpButton">
+                            Resend OTP
+                        </button>
+
+                    </div>
+
+
+                    <p class="form-footer">
+
+                        <button type="button"
+                                class="text-button"
+                                id="backFromOtp">
+                            ← Back
+                        </button>
+
+                    </p>
+
+                </form>
+
+
+
+                <!-- RESET PASSWORD UI -->
+                <form id="newPasswordForm"
+                      class="auth-form hidden">
+
+                    <h3 class="forgot-heading">
+                        Create a new password
+                    </h3>
+
+                    <p class="forgot-description">
+                        Enter a new password to update
+                        your account credentials.
+                    </p>
+
+
+                    <div class="form-group">
+
+                        <label for="newPassword">
+                            New password
+                        </label>
+
+                        <div class="input-wrap">
+
+                            <input
+                                type="password"
+                                id="newPassword"
+                                placeholder="New password"
+                                required
+                                minlength="8">
+
+                            <button class="password-toggle"
+                                    type="button"
+                                    data-target="newPassword">
+                                ◉
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="newPasswordConfirm">
+                            Confirm new password
+                        </label>
+
+                        <div class="input-wrap">
+
+                            <input
+                                type="password"
+                                id="newPasswordConfirm"
+                                placeholder="Confirm new password"
+                                required>
+
+                            <button class="password-toggle"
+                                    type="button"
+                                    data-target="newPasswordConfirm">
+                                ◉
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <button type="submit"
+                            class="submit-btn">
+                        Update password ↗
+                    </button>
+
+                </form>
+
+
+                <!-- DEMO MESSAGE -->
+                <p class="security-note">
+                    <span>◆</span>
+                    Your session is protected with secure
+                    cookies and CSRF validation.
+                </p>
+
+
+            </section>
+
+        </section>
+
+    </main>
+
+
+    <!-- TOAST -->
+    <div class="toast"
+         id="toast"
+         role="status"
+         aria-live="polite">
+
+        <span class="toast-icon">🧱</span>
+
+        <span id="toastMessage">
+            Welcome to Lumora!
+        </span>
+
+    </div>
+
+
+    <script src="api.js"></script>
+    <script src="auth.js"></script>
+
+</body>
+</html>

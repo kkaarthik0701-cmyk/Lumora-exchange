@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: lumora-exchange
+    runtime: python
+    buildCommand: pip install -r backend/requirements-prod.txt
+    startCommand: gunicorn --chdir backend app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60
+    healthCheckPath: /api/health
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lumora-db
+          property: connectionString
+      - key: EMAIL_PROVIDER
+        value: resend
+      - key: STORAGE_PROVIDER
+        value: s3
+      - key: AI_PROVIDER
+        value: gemini
+      - key: DEFAULT_TIMEZONE
+        value: Asia/Kolkata
+
+databases:
+  - name: lumora-db
+    plan: free

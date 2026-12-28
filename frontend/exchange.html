@@ -1,0 +1,506 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F3F0E7">
+
+    <title>Exchange & Grow | Lumora Exchange</title>
+
+    <meta name="description"
+          content="Learn together, collaborate, set goals and grow your skills with Lumora Exchange.">
+
+    <link rel="stylesheet" href="exchange.css">
+
+    <script src="api.js" defer></script>
+    <script src="exchange.js" defer></script>
+</head>
+
+<body>
+
+    <!-- BACKGROUND DECORATION -->
+    <div class="background-decoration decoration-one"></div>
+    <div class="background-decoration decoration-two"></div>
+
+    <!-- NAVIGATION -->
+    <header class="navbar">
+
+        <a href="index.html" class="logo">
+            Lumora<span>.</span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="profile.html">My Profile</a>
+            <a href="matches.html">Find Matches</a>
+            <a href="exchange.html" class="active">Exchange & Grow</a>
+        </nav>
+
+        <a href="index.html" class="back-button">
+            ← Back Home
+        </a>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+
+        <!-- HERO SECTION -->
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <span class="eyebrow">
+                    <span class="status-dot"></span>
+                    YOUR LEARNING WORKSPACE
+                </span>
+
+                <h1>
+                    Learn Together.<br>
+                    <span>Build Something Amazing.</span>
+                </h1>
+
+                <p>
+                    Great things happen when knowledge is shared.
+                    Set goals, exchange skills and grow together
+                    with your learning partner.
+                </p>
+
+                <a href="#workspace" class="primary-button">
+                    Explore Workspace <span>→</span>
+                </a>
+
+            </div>
+
+            <div class="hero-art">
+
+                <div class="floating-brick yellow-brick">
+                    <i></i><i></i><i></i>
+                </div>
+
+                <div class="floating-brick blue-brick">
+                    <i></i><i></i><i></i>
+                </div>
+
+                <div class="floating-brick green-brick">
+                    <i></i><i></i><i></i>
+                </div>
+
+                <div class="hero-art-label">
+                    <span>01</span>
+                    <strong>Grow Together</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PARTNERSHIP OVERVIEW -->
+        <section class="section" id="workspace">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-tag">YOUR JOURNEY</span>
+                    <h2>Partnership Overview</h2>
+                    <p>Your learning journey starts with collaboration.</p>
+                </div>
+
+                <span class="demo-label" id="activeAccount">YOUR WORKSPACE</span>
+            </div>
+
+
+            <div class="partnership-card">
+
+                <div class="partner-avatar">
+                    <span id="partnerInitial">L</span>
+                </div>
+
+                <div class="partner-info">
+                    <span class="partner-status">
+                        LEARNING PARTNERSHIP
+                    </span>
+
+                    <h3 id="partnerName">Your Learning Partner</h3>
+
+                    <p id="partnerSummary">
+                        Select an accepted partnership to open your shared workspace.
+                    </p>
+
+                    <div class="item-actions">
+                        <select id="partnershipSelect" class="demo-label" aria-label="Select a partnership">
+                            <option value="">No accepted partnerships</option>
+                        </select>
+
+                        <button type="button" id="logoutBtn" class="demo-label">
+                            Log Out
+                        </button>
+                    </div>
+                </div>
+
+                <div class="partnership-badge">
+                    <span>✦</span> Building Together
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PROGRESS OVERVIEW -->
+        <section class="stats-grid">
+
+            <article class="stat-card yellow-stat">
+                <div class="stat-icon">🎯</div>
+                <span class="stat-number" id="goalCount">0</span>
+                <p>Learning Goals</p>
+            </article>
+
+            <article class="stat-card blue-stat">
+                <div class="stat-icon">🧱</div>
+                <span class="stat-number" id="taskCount">0</span>
+                <p>Tasks Created</p>
+            </article>
+
+            <article class="stat-card green-stat">
+                <div class="stat-icon">✓</div>
+                <span class="stat-number" id="completedCount">0</span>
+                <p>Tasks Completed</p>
+            </article>
+
+            <article class="stat-card red-stat">
+                <div class="stat-icon">📚</div>
+                <span class="stat-number" id="journalCount">0</span>
+                <p>Journal Entries</p>
+            </article>
+
+        </section>
+
+
+        <!-- LEARNING GOALS -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-tag">STEP 01</span>
+                    <h2>Our Learning Goals</h2>
+                    <p>Decide what you want to achieve together.</p>
+                </div>
+            </div>
+
+            <div class="workspace-panel">
+
+                <form id="goalForm" class="inline-form">
+
+                    <input
+                        type="text"
+                        id="goalInput"
+                        placeholder="Example: Master Python fundamentals"
+                        maxlength="120"
+                        required
+                    >
+
+                    <button type="submit" class="yellow-button">
+                        + Add Goal
+                    </button>
+
+                </form>
+
+                <div id="goalList" class="item-list">
+                    <div class="empty-state">
+                        <span>🎯</span>
+                        <p>Your learning goals will appear here.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- TASK MANAGEMENT -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-tag">STEP 02</span>
+                    <h2>Goals & Tasks</h2>
+                    <p>Turn your learning goals into small achievements.</p>
+                </div>
+            </div>
+
+            <div class="workspace-panel">
+
+                <form id="taskForm" class="task-form">
+
+                    <input
+                        type="text"
+                        id="taskInput"
+                        placeholder="What needs to be done?"
+                        maxlength="120"
+                        required
+                    >
+
+                    <input
+                        type="text"
+                        id="taskAssignee"
+                        placeholder="Assigned to (e.g. You)"
+                        maxlength="50"
+                    >
+
+                    <button type="submit" class="blue-button">
+                        + Add Task
+                    </button>
+
+                </form>
+
+                <div class="progress-header">
+                    <span>Overall Task Progress</span>
+                    <strong id="progressText">0%</strong>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <div id="taskList" class="item-list">
+                    <div class="empty-state">
+                        <span>🧱</span>
+                        <p>No tasks yet. Add your first task!</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SESSION SCHEDULING -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-tag">STEP 03</span>
+                    <h2>Learning Sessions</h2>
+                    <p>Plan your next knowledge-sharing session.</p>
+                </div>
+            </div>
+
+            <div class="workspace-panel">
+
+                <form id="sessionForm" class="session-form">
+
+                    <div class="form-field full-width">
+                        <label for="sessionTopic">Session Topic</label>
+
+                        <input
+                            type="text"
+                            id="sessionTopic"
+                            placeholder="Example: Introduction to Python"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-field">
+                        <label for="sessionDate">Date</label>
+                        <input type="date" id="sessionDate" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="sessionTime">Time</label>
+                        <input type="time" id="sessionTime" required>
+                    </div>
+
+                    <div class="form-field full-width">
+                        <label for="meetLink">Google Meet Link</label>
+
+                        <input
+                            type="url"
+                            id="meetLink"
+                            placeholder="https://meet.google.com/..."
+                        >
+                    </div>
+
+                    <button type="submit" class="green-button full-width">
+                        + Schedule Learning Session
+                    </button>
+
+                </form>
+
+                <div id="sessionList" class="item-list">
+                    <div class="empty-state">
+                        <span>📅</span>
+                        <p>Your scheduled sessions will appear here.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SHARED RESOURCES -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-tag">STEP 04</span>
+                    <h2>Shared Resources</h2>
+                    <p>Collect useful learning materials in one place.</p>
+                </div>
+            </div>
+
+            <div class="workspace-panel">
+
+                <form id="resourceForm" class="resource-form">
+
+                    <input
+                        type="text"
+                        id="resourceTitle"
+                        placeholder="Resource title"
+                        maxlength="100"
+                        required
+                    >
+
+                    <input
+                        type="url"
+                        id="resourceLink"
+                        placeholder="https://example.com"
+                        required
+                    >
+
+                    <button type="submit" class="red-button">
+                        + Share Resource
+                    </button>
+
+                </form>
+
+                <div id="resourceList" class="item-list">
+                    <div class="empty-state">
+                        <span>📚</span>
+                        <p>Shared resources will appear here.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- LEARNING JOURNAL -->
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-tag">STEP 05</span>
+                    <h2>Learning Journal</h2>
+                    <p>Reflect on what you learned and taught.</p>
+                </div>
+            </div>
+
+            <div class="workspace-panel">
+
+                <form id="journalForm">
+
+                    <input
+                        type="text"
+                        id="journalTitle"
+                        placeholder="Today's learning topic"
+                        maxlength="100"
+                        required
+                    >
+
+                    <textarea
+                        id="journalContent"
+                        placeholder="What did you learn today? What knowledge did you share?"
+                        rows="5"
+                        maxlength="1000"
+                        required
+                    ></textarea>
+
+                    <button type="submit" class="yellow-button">
+                        Save Journal Entry
+                    </button>
+
+                </form>
+
+                <form id="journalEditForm" class="journal-edit-form" hidden>
+
+                    <h3>Edit journal entry</h3>
+
+                    <input
+                        type="text"
+                        id="journalEditTitle"
+                        maxlength="100"
+                        required
+                    >
+
+                    <textarea
+                        id="journalEditContent"
+                        rows="4"
+                        maxlength="1000"
+                        required
+                    ></textarea>
+
+                    <div class="edit-form-actions">
+                        <button type="submit" class="yellow-button">Save Changes</button>
+                        <button type="button" id="journalEditCancel" class="blue-button">Cancel</button>
+                    </div>
+
+                </form>
+
+                <div id="journalList" class="item-list">
+                    <div class="empty-state">
+                        <span>✍️</span>
+                        <p>Your learning reflections will appear here.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FINAL CALL TO ACTION -->
+        <section class="closing-section">
+
+            <div class="closing-brick">
+                <i></i><i></i><i></i>
+            </div>
+
+            <span class="section-tag">KEEP BUILDING</span>
+
+            <h2>Every skill starts with a small step.</h2>
+
+            <p>
+                Share knowledge, support each other and
+                celebrate every achievement.
+            </p>
+
+            <a href="matches.html" class="closing-button">
+                Find More Learning Partners →
+            </a>
+
+        </section>
+
+    </main>
+
+
+    <!-- TOAST -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <a href="index.html" class="logo">Lumora<span>.</span></a>
+
+        <p>Learn Together. Grow Together.</p>
+
+        <span>© 2026 Lumora Exchange</span>
+    </footer>
+
+
+</body>
+</html>

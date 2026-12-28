@@ -1,0 +1,434 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Lumora Exchange Administration Dashboard">
+    <title>Admin Dashboard | Lumora Exchange</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="admin.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="api.js"></script>
+</head>
+<body>
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-icon">
+                <span class="brand-stud"></span>
+                <span class="brand-stud"></span>
+                <span class="brand-stud"></span>
+                <span class="brand-stud"></span>
+            </div>
+            <div>
+                <h2>Lumora</h2>
+                <span>EXCHANGE ADMIN</span>
+            </div>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Close menu">×</button>
+        </div>
+
+        <div class="admin-profile">
+            <div class="admin-avatar" id="sidebarAdminAvatar">AD</div>
+            <div class="admin-info">
+                <strong id="sidebarAdminName">Administrator</strong>
+                <span><i class="online-dot"></i> Authenticated admin</span>
+            </div>
+            <span class="admin-badge">ADMIN</span>
+        </div>
+
+        <nav class="side-navigation">
+            <p class="nav-heading">MAIN MENU</p>
+
+            <button class="nav-link active" data-section="overview">
+                <span class="nav-icon">▦</span> Overview
+            </button>
+            <button class="nav-link" data-section="students">
+                <span class="nav-icon">♙</span> Students
+                <span class="nav-count" id="studentNavCount">0</span>
+            </button>
+            <button class="nav-link" data-section="skills">
+                <span class="nav-icon">✦</span> Skill Management
+            </button>
+            <button class="nav-link" data-section="matches">
+                <span class="nav-icon">⇄</span> Match Monitoring
+            </button>
+            <button class="nav-link" data-section="agreements">
+                <span class="nav-icon">▤</span> Agreements
+            </button>
+            <button class="nav-link" data-section="sessions">
+                <span class="nav-icon">◷</span> Sessions
+            </button>
+
+            <p class="nav-heading">PLATFORM ACTIVITY</p>
+
+            <button class="nav-link" data-section="ai">
+                <span class="nav-icon">✧</span> AI Assistant
+            </button>
+            <button class="nav-link" data-section="notifications">
+                <span class="nav-icon">♧</span> Notifications
+            </button>
+            <button class="nav-link" data-section="balance">
+                <span class="nav-icon">◈</span> Exchange Balance
+            </button>
+
+            <p class="nav-heading">INSIGHTS & CONTROL</p>
+
+            <button class="nav-link" data-section="reports">
+                <span class="nav-icon">▥</span> Reports & Analytics
+            </button>
+            <button class="nav-link" data-section="feedback">
+                <span class="nav-icon">☆</span> Feedback
+            </button>
+            <button class="nav-link" data-section="audit">
+                <span class="nav-icon">☷</span> Audit Logs
+            </button>
+            <button class="nav-link" data-section="settings">
+                <span class="nav-icon">⚙</span> Settings
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="lego-mini-bricks">
+                <span class="mini-brick brick-yellow"></span>
+                <span class="mini-brick brick-red"></span>
+                <span class="mini-brick brick-blue"></span>
+                <span class="mini-brick brick-green"></span>
+            </div>
+            <p>Building skills.<br><strong>Building connections.</strong></p>
+            <span>© 2026 Lumora Exchange</span>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+                <div>
+                    <p class="breadcrumb">Lumora Exchange / <span id="breadcrumbCurrent">Overview</span></p>
+                    <h1 id="pageTitle">Dashboard Overview</h1>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="date-display" id="currentDate"></div>
+                <button class="icon-button" id="refreshButton" title="Refresh dashboard">↻</button>
+                <button class="icon-button notification-button" id="topNotificationButton" title="View notifications">
+                    ♧ <span class="notification-indicator"></span>
+                </button>
+                <div class="top-admin">
+                    <div class="admin-avatar small-avatar" id="topAdminAvatar">AD</div>
+                    <span id="topAdminName">Admin</span>
+                </div>
+                <button class="secondary-button" id="logoutBtn">Log Out</button>
+            </div>
+        </header>
+
+        <div class="content-area">
+
+            <!-- OVERVIEW -->
+            <section class="dashboard-section active" id="section-overview">
+                <div class="welcome-banner">
+                    <div class="welcome-content">
+                        <span class="eyebrow">YOUR PLATFORM AT A GLANCE</span>
+                        <h2>Welcome back, Administrator! <span>✦</span></h2>
+                        <p>Here's what's happening across your Lumora Exchange community.</p>
+                        <button class="primary-button" data-go="reports">Explore platform insights <span>→</span></button>
+                    </div>
+                    <div class="welcome-art" aria-hidden="true">
+                        <div class="art-brick art-yellow"></div>
+                        <div class="art-brick art-blue"></div>
+                        <div class="art-brick art-red"></div>
+                        <div class="art-brick art-green"></div>
+                        <div class="art-circle"></div>
+                    </div>
+                </div>
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">PLATFORM PERFORMANCE</span>
+                        <h2>Overview</h2>
+                    </div>
+                    <span class="live-label"><i class="online-dot"></i> Live server data</span>
+                </div>
+
+                <div class="stats-grid">
+                    <article class="stat-card stat-yellow">
+                        <div class="stat-top"><span>Total Students</span><span class="stat-icon">♙</span></div>
+                        <h3 id="totalStudents">0</h3>
+                        <p>Registered student accounts</p>
+                    </article>
+                    <article class="stat-card stat-blue">
+                        <div class="stat-top"><span>Active Students</span><span class="stat-icon">✦</span></div>
+                        <h3 id="activeStudents">0</h3>
+                        <p>Currently active accounts</p>
+                    </article>
+                    <article class="stat-card stat-green">
+                        <div class="stat-top"><span>Partnerships</span><span class="stat-icon">⇄</span></div>
+                        <h3 id="totalPartnerships">0</h3>
+                        <p>Accepted partnerships</p>
+                    </article>
+                    <article class="stat-card stat-red">
+                        <div class="stat-top"><span>Sessions</span><span class="stat-icon">◷</span></div>
+                        <h3 id="totalSessions">0</h3>
+                        <p>Scheduled learning sessions</p>
+                    </article>
+                </div>
+
+                <div class="overview-grid">
+                    <article class="panel chart-panel">
+                        <div class="panel-heading">
+                            <div><span class="eyebrow">COMMUNITY GROWTH</span><h3>Platform Activity</h3></div>
+                            <span class="panel-tag">Live trend</span>
+                        </div>
+                        <div class="chart-wrap"><canvas id="activityChart"></canvas></div>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <div><span class="eyebrow">QUICK ACCESS</span><h3>Admin Shortcuts</h3></div>
+                        </div>
+                        <div class="shortcut-list">
+                            <button class="shortcut-item" data-go="students"><span class="shortcut-icon yellow-bg">♙</span><span><strong>Manage Students</strong><small>View and manage accounts</small></span><b>→</b></button>
+                            <button class="shortcut-item" data-go="matches"><span class="shortcut-icon blue-bg">⇄</span><span><strong>Monitor Matches</strong><small>Review student connections</small></span><b>→</b></button>
+                            <button class="shortcut-item" data-go="reports"><span class="shortcut-icon green-bg">▥</span><span><strong>View Reports</strong><small>Analyze platform activity</small></span><b>→</b></button>
+                            <button class="shortcut-item" data-go="feedback"><span class="shortcut-icon red-bg">☆</span><span><strong>Student Feedback</strong><small>Review community feedback</small></span><b>→</b></button>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="panel recent-panel">
+                    <div class="panel-heading">
+                        <div><span class="eyebrow">LATEST RECORDS</span><h3>Recent Students</h3></div>
+                        <button class="text-button" data-go="students">View all students →</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>STUDENT</th><th>EMAIL</th><th>STATUS</th><th>JOINED</th></tr></thead>
+                            <tbody id="recentStudentsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STUDENTS -->
+            <section class="dashboard-section" id="section-students">
+                <div class="section-heading">
+                    <div><span class="eyebrow">COMMUNITY MANAGEMENT</span><h2>Student Management</h2><p>View, search and manage student accounts.</p></div>
+                    <button class="primary-button" id="addStudentButton">＋ Add Student</button>
+                </div>
+
+                <div class="stats-grid compact-stats">
+                    <article class="mini-stat"><span>Total Students</span><strong id="studentTotalMini">0</strong></article>
+                    <article class="mini-stat"><span>Active Accounts</span><strong id="studentActiveMini">0</strong></article>
+                    <article class="mini-stat"><span>Inactive Accounts</span><strong id="studentInactiveMini">0</strong></article>
+                </div>
+
+                <div class="panel">
+                    <div class="toolbar">
+                        <input type="search" id="studentSearch" placeholder="Search by name, email or department...">
+                        <select id="studentStatusFilter"><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="suspended">Suspended</option><option value="banned">Banned</option></select>
+                        <button class="secondary-button" id="exportStudentsButton">↓ Export CSV</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>STUDENT</th><th>EMAIL</th><th>DEPARTMENT</th><th>STATUS</th><th>JOINED</th><th>ACTIONS</th></tr></thead>
+                            <tbody id="studentsTableBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="table-footnote" id="studentResultCount"></p>
+                </div>
+            </section>
+
+            <!-- SKILLS -->
+            <section class="dashboard-section" id="section-skills">
+                <div class="section-heading">
+                    <div><span class="eyebrow">SKILL ECOSYSTEM</span><h2>Skill Management</h2><p>Monitor skills listed by students in the community.</p></div>
+                    <button class="primary-button" id="addSkillButton">＋ Add Skill</button>
+                </div>
+                <div class="stats-grid compact-stats">
+                    <article class="mini-stat"><span>Total Skills</span><strong id="skillTotal">0</strong></article>
+                    <article class="mini-stat"><span>Skill Categories</span><strong id="skillCategories">0</strong></article>
+                    <article class="mini-stat"><span>Listed by Students</span><strong id="skillOwners">0</strong></article>
+                </div>
+                <div class="panel">
+                    <div class="toolbar">
+                        <input type="search" id="skillSearch" placeholder="Search skills or categories...">
+                        <select id="skillCategoryFilter"><option value="all">All categories</option></select>
+                    </div>
+                    <div class="skill-grid" id="skillsGrid"></div>
+                </div>
+            </section>
+
+            <!-- MATCHES -->
+            <section class="dashboard-section" id="section-matches">
+                <div class="section-heading"><div><span class="eyebrow">CONNECTION MONITORING</span><h2>Match Monitoring</h2><p>Monitor requests and student partnerships.</p></div></div>
+                <div class="stats-grid compact-stats">
+                    <article class="mini-stat"><span>Total Requests</span><strong id="matchTotal">0</strong></article>
+                    <article class="mini-stat"><span>Pending</span><strong id="matchPending">0</strong></article>
+                    <article class="mini-stat"><span>Accepted</span><strong id="matchAccepted">0</strong></article>
+                </div>
+                <div class="panel">
+                    <div class="toolbar"><input type="search" id="matchSearch" placeholder="Search student or skill..."><select id="matchStatusFilter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="declined">Declined</option></select></div>
+                    <div class="table-responsive"><table><thead><tr><th>FROM</th><th>TO</th><th>SKILL</th><th>STATUS</th><th>DATE</th></tr></thead><tbody id="matchesTableBody"></tbody></table></div>
+                </div>
+            </section>
+
+            <!-- AGREEMENTS -->
+            <section class="dashboard-section" id="section-agreements">
+                <div class="section-heading"><div><span class="eyebrow">EXCHANGE COMMITMENTS</span><h2>Agreement Monitoring</h2><p>Review exchange agreements and their progress.</p></div></div>
+                <div class="stats-grid compact-stats">
+                    <article class="mini-stat"><span>Total Agreements</span><strong id="agreementTotal">0</strong></article>
+                    <article class="mini-stat"><span>Active</span><strong id="agreementActive">0</strong></article>
+                    <article class="mini-stat"><span>Completed</span><strong id="agreementCompleted">0</strong></article>
+                </div>
+                <div class="panel">
+                    <div class="toolbar"><input type="search" id="agreementSearch" placeholder="Search agreement or student..."><select id="agreementStatusFilter"><option value="all">All statuses</option><option value="active">Active</option><option value="completed">Completed</option><option value="pending">Pending</option></select></div>
+                    <div class="table-responsive"><table><thead><tr><th>AGREEMENT</th><th>STUDENTS</th><th>SKILL EXCHANGE</th><th>STATUS</th><th>DATE</th></tr></thead><tbody id="agreementsTableBody"></tbody></table></div>
+                </div>
+            </section>
+
+            <!-- SESSIONS -->
+            <section class="dashboard-section" id="section-sessions">
+                <div class="section-heading"><div><span class="eyebrow">LEARNING ACTIVITY</span><h2>Session Monitoring</h2><p>Review scheduled learning sessions and their progress.</p></div></div>
+                <div class="stats-grid compact-stats">
+                    <article class="mini-stat"><span>Total Sessions</span><strong id="sessionTotal">0</strong></article>
+                    <article class="mini-stat"><span>Completed</span><strong id="sessionCompleted">0</strong></article>
+                    <article class="mini-stat"><span>Upcoming</span><strong id="sessionUpcoming">0</strong></article>
+                </div>
+                <div class="panel">
+                    <div class="toolbar"><input type="search" id="sessionSearch" placeholder="Search session or student..."><select id="sessionStatusFilter"><option value="all">All statuses</option><option value="completed">Completed</option><option value="upcoming">Upcoming</option><option value="cancelled">Cancelled</option></select></div>
+                    <div class="table-responsive"><table><thead><tr><th>SESSION</th><th>STUDENTS</th><th>DURATION</th><th>STATUS</th><th>DATE</th></tr></thead><tbody id="sessionsTableBody"></tbody></table></div>
+                </div>
+            </section>
+
+            <!-- AI -->
+            <section class="dashboard-section" id="section-ai">
+                <div class="section-heading"><div><span class="eyebrow">INTELLIGENT LEARNING</span><h2>AI Assistant Monitoring</h2><p>Review AI assistant activity.</p></div></div>
+                <div class="stats-grid compact-stats">
+                    <article class="mini-stat"><span>Total Questions</span><strong id="aiQuestions">0</strong></article>
+                    <article class="mini-stat"><span>Active Users</span><strong id="aiUsers">0</strong></article>
+                    <article class="mini-stat"><span>Feedback Entries</span><strong id="aiFeedback">0</strong></article>
+                </div>
+                <div class="panel">
+                    <div class="panel-heading"><div><span class="eyebrow">ACTIVITY LOG</span><h3>Recent AI Activity</h3></div></div>
+                    <div class="table-responsive"><table><thead><tr><th>STUDENT</th><th>TOPIC</th><th>ACTIVITY</th><th>DATE</th></tr></thead><tbody id="aiTableBody"></tbody></table></div>
+                    <p class="info-note">This section shows privacy-safe AI telemetry recorded on the server. Private student conversations are never exposed here.</p>
+                </div>
+            </section>
+
+            <!-- NOTIFICATIONS -->
+            <section class="dashboard-section" id="section-notifications">
+                <div class="section-heading"><div><span class="eyebrow">COMMUNITY COMMUNICATION</span><h2>Notifications</h2><p>Review your administrator notifications or broadcast an announcement to active students.</p></div><div class="action-buttons"><button class="secondary-button" id="markAllReadButton">Mark all read</button><button class="primary-button" id="broadcastButton">＋ Send Broadcast</button></div></div>
+                <div class="panel"><div class="toolbar"><input type="search" id="notificationSearch" placeholder="Search notifications..."><select id="notificationFilter"><option value="all">All notifications</option><option value="unread">Unread</option><option value="read">Read</option></select></div><div class="notification-list" id="notificationList"></div></div>
+            </section>
+
+            <!-- BALANCE -->
+            <section class="dashboard-section" id="section-balance">
+                <div class="section-heading"><div><span class="eyebrow">TIME-BASED EXCHANGE</span><h2>Exchange Balance</h2><p>Monitor credit transactions across the platform.</p></div><div class="action-buttons"><button class="secondary-button" id="exportBalanceButton">↓ Export CSV</button><button class="primary-button" id="adjustBalanceButton">＋ Adjust Credits</button></div></div>
+                <div class="stats-grid compact-stats">
+                    <article class="mini-stat"><span>Total Transactions</span><strong id="balanceTransactions">0</strong></article>
+                    <article class="mini-stat"><span>Credits Earned</span><strong id="balanceEarned">0</strong></article>
+                    <article class="mini-stat"><span>Credits Spent</span><strong id="balanceSpent">0</strong></article>
+                </div>
+                <div class="panel"><div class="toolbar"><input type="search" id="balanceSearch" placeholder="Search student or transaction..."><select id="balanceTypeFilter"><option value="all">All transactions</option><option value="earned">Earned</option><option value="spent">Spent</option><option value="bonus">Bonus</option><option value="adjustment">Adjustment</option><option value="refund">Refund</option></select></div><div class="table-responsive"><table><thead><tr><th>STUDENT</th><th>DESCRIPTION</th><th>TYPE</th><th>CREDITS</th><th>DATE</th></tr></thead><tbody id="balanceTableBody"></tbody></table></div><p class="info-note">Credit transactions are recorded by the secure backend double-entry ledger.</p></div>
+            </section>
+
+            <!-- REPORTS -->
+            <section class="dashboard-section" id="section-reports">
+                <div class="section-heading"><div><span class="eyebrow">DATA-DRIVEN DECISIONS</span><h2>Reports & Analytics</h2><p>Understand your platform's live performance.</p></div><button class="primary-button" id="exportReportButton">↓ Export Report</button></div>
+                <div class="stats-grid compact-stats">
+                    <article class="mini-stat"><span>Students</span><strong id="reportStudents">0</strong></article>
+                    <article class="mini-stat"><span>Partnerships</span><strong id="reportPartnerships">0</strong></article>
+                    <article class="mini-stat"><span>Skills</span><strong id="reportSkills">0</strong></article>
+                </div>
+                <div class="overview-grid">
+                    <article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">COMMUNITY DISTRIBUTION</span><h3>Account Status</h3></div></div><div class="chart-wrap"><canvas id="statusChart"></canvas></div></article>
+                    <article class="panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">PLATFORM ECOSYSTEM</span><h3>Activity Breakdown</h3></div></div><div class="chart-wrap"><canvas id="platformChart"></canvas></div></article>
+                </div>
+                <div class="panel"><div class="panel-heading"><div><span class="eyebrow">SUMMARY</span><h3>Platform Statistics</h3></div></div><div id="reportSummary" class="report-summary"></div></div>
+            </section>
+
+            <!-- FEEDBACK -->
+            <section class="dashboard-section" id="section-feedback">
+                <div class="section-heading"><div><span class="eyebrow">STUDENT VOICE</span><h2>Feedback Management</h2><p>Review feedback and respond to community needs.</p></div></div>
+                <div class="stats-grid compact-stats">
+                    <article class="mini-stat"><span>Total Feedback</span><strong id="feedbackTotal">0</strong></article>
+                    <article class="mini-stat"><span>Average Rating</span><strong id="feedbackAverage">—</strong></article>
+                    <article class="mini-stat"><span>Pending Review</span><strong id="feedbackPending">0</strong></article>
+                </div>
+                <div class="panel"><div class="toolbar"><input type="search" id="feedbackSearch" placeholder="Search feedback or student..."><select id="feedbackFilter"><option value="all">All feedback</option><option value="pending">Pending</option><option value="reviewed">Reviewed</option><option value="resolved">Resolved</option></select></div><div id="feedbackList" class="feedback-list"></div></div>
+            </section>
+
+            <!-- SETTINGS -->
+            <section class="dashboard-section" id="section-settings">
+                <div class="section-heading"><div><span class="eyebrow">PERSONALIZE YOUR WORKSPACE</span><h2>Admin Settings</h2><p>Manage your administrator profile and dashboard preferences.</p></div></div>
+                <div class="settings-grid">
+                    <article class="panel settings-card">
+                        <div class="panel-heading"><div><span class="eyebrow">PROFILE</span><h3>Administrator Profile</h3></div></div>
+                        <label for="adminName">Display name</label><input id="adminName" type="text" value="Administrator">
+                        <label for="adminEmail">Email address</label><input id="adminEmail" type="email" value="admin@lumora.demo" readonly>
+                        <button class="primary-button" id="saveProfileButton">Save Profile</button>
+                    </article>
+                    <article class="panel settings-card">
+                        <div class="panel-heading"><div><span class="eyebrow">PREFERENCES</span><h3>Dashboard Preferences</h3></div></div>
+                        <label class="toggle-row"><span><strong>Show welcome banner</strong><small>Display the dashboard welcome section.</small></span><input type="checkbox" id="welcomeToggle" checked></label>
+                        <label class="toggle-row"><span><strong>Enable compact tables</strong><small>Use a tighter table layout.</small></span><input type="checkbox" id="compactToggle"></label>
+                        <button class="primary-button" id="saveSettingsButton">Save Preferences</button>
+                    </article>
+                    <article class="panel settings-card danger-zone">
+                        <div class="panel-heading"><div><span class="eyebrow">SESSION ACCESS</span><h3>Sign Out</h3></div></div>
+                        <p>End your authenticated administrator session on this device.</p>
+                        <button class="danger-button" id="resetDemoButton">Log Out</button>
+                    </article>
+                </div>
+                <p class="info-note">Settings and records are stored on the server and protected by administrator access controls.</p>
+            </section>
+
+            <!-- AUDIT LOGS -->
+            <section class="dashboard-section" id="section-audit">
+                <div class="section-heading"><div><span class="eyebrow">ADMINISTRATOR ACTIVITY</span><h2>Audit Logs</h2><p>Every administrative action recorded on the server.</p></div><button class="secondary-button" id="refreshAuditButton">↻ Refresh Logs</button></div>
+                <div class="stats-grid compact-stats">
+                    <article class="mini-stat"><span>Total Actions</span><strong id="auditTotal">0</strong></article>
+                    <article class="mini-stat"><span>Broadcasts</span><strong id="auditBroadcasts">0</strong></article>
+                    <article class="mini-stat"><span>Balance Adjustments</span><strong id="auditAdjustments">0</strong></article>
+                </div>
+                <div class="panel"><div class="toolbar"><input type="search" id="auditSearch" placeholder="Search action or details..."><select id="auditActionFilter"><option value="all">All actions</option><option value="notification.broadcast">Broadcasts</option><option value="balance.adjust">Balance adjustments</option><option value="feedback.update">Feedback updates</option><option value="student">Student actions</option><option value="settings.update">Settings updates</option></select></div><div class="table-responsive"><table><thead><tr><th>ACTION</th><th>TARGET</th><th>DETAILS</th><th>DATE</th></tr></thead><tbody id="auditLogsBody"></tbody></table></div></div>
+            </section>
+
+            <footer class="main-footer">
+                <div class="footer-bricks"><span class="mini-brick brick-yellow"></span><span class="mini-brick brick-red"></span><span class="mini-brick brick-blue"></span><span class="mini-brick brick-green"></span></div>
+                <p>Made for learners, creators and skill builders. <strong>Lumora Exchange</strong></p>
+                <span>Admin Console · 2026</span>
+            </footer>
+
+        </div>
+    </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-header"><div><span class="eyebrow">LUMORA MANAGEMENT</span><h2 id="modalTitle">Add Student</h2></div><button class="modal-close" id="modalClose" aria-label="Close dialog">×</button></div>
+        <form id="modalForm">
+            <div id="modalFields"></div>
+            <div class="modal-actions"><button type="button" class="secondary-button" id="modalCancel">Cancel</button><button type="submit" class="primary-button" id="modalSubmit">Save</button></div>
+        </form>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,597 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F3F0E7">
+
+    <title>Notifications | Lumora Exchange</title>
+
+    <meta name="description"
+        content="Manage your Lumora Exchange notifications, learning requests and partnership updates.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="notifications.css">
+    <script src="api.js" defer></script>
+    <script src="notifications.js" defer></script>
+</head>
+
+<body>
+
+    <!-- BACKGROUND -->
+    <div class="ambient-background" aria-hidden="true">
+        <span class="ambient-blob blob-yellow"></span>
+        <span class="ambient-blob blob-blue"></span>
+        <span class="ambient-blob blob-red"></span>
+        <span class="ambient-blob blob-green"></span>
+    </div>
+
+    <div class="floating-bricks" aria-hidden="true">
+        <span class="floating-stud stud-one"></span>
+        <span class="floating-stud stud-two"></span>
+        <span class="floating-stud stud-three"></span>
+        <span class="floating-stud stud-four"></span>
+    </div>
+
+
+    <!-- NAVIGATION -->
+    <header class="navbar glass">
+
+        <a href="index.html" class="brand">
+            <span class="brand-mark" aria-hidden="true">
+                <i></i><i></i><i></i><i></i>
+            </span>
+
+            <span class="brand-text">
+                Lumora<span>Exchange</span>
+            </span>
+        </a>
+
+        <button class="mobile-menu-btn"
+            id="mobileMenuBtn"
+            type="button"
+            aria-label="Toggle navigation"
+            aria-expanded="false">
+            ☰
+        </button>
+
+        <nav class="nav-links" id="mainNavigation">
+
+            <a href="index.html">Home</a>
+            <a href="matches.html">Matches</a>
+            <a href="profile.html">Profile</a>
+            <a href="exchange.html">Learning Workspace</a>
+            <a href="doubt.html">AI Assistant</a>
+
+            <a href="notifications.html"
+                class="active"
+                aria-current="page">
+
+                Notifications
+
+                <span class="nav-count"
+                    id="navUnreadCount"
+                    hidden>0</span>
+            </a>
+
+        </nav>
+
+        <a href="profile.html" class="nav-profile">
+            My Profile ↗
+        </a>
+
+    </header>
+
+
+    <!-- MAIN PAGE -->
+    <main class="page-shell">
+
+        <!-- PAGE HEADING -->
+        <section class="page-intro">
+
+            <div class="intro-copy">
+
+                <div class="eyebrow">
+                    <span class="eyebrow-stud"></span>
+                    YOUR LUMORA ACTIVITY
+                </div>
+
+                <h1>
+                    Notification
+                    <span>Center.</span>
+                </h1>
+
+                <p>
+                    Stay connected with your learning partners.
+                    Never miss an important update!
+                </p>
+
+            </div>
+
+
+            <!-- AUTHENTICATED SESSION -->
+            <div class="account-switcher glass">
+
+                <span class="switcher-label">
+                    VIEWING AS
+                </span>
+
+                <div class="switcher-buttons">
+                    <strong id="sessionUserName">Loading…</strong>
+                </div>
+
+                <button type="button"
+                    class="nav-profile"
+                    id="logoutBtn">
+                    Log Out
+                </button>
+
+                <small>
+                    Authenticated session
+                </small>
+
+            </div>
+
+        </section>
+
+
+        <!-- SUMMARY CARDS -->
+        <section class="summary-grid">
+
+            <article class="summary-card glass yellow-card">
+
+                <span class="summary-icon">🔔</span>
+
+                <div>
+                    <p>TOTAL NOTIFICATIONS</p>
+                    <strong id="totalCount">0</strong>
+                    <small>All your updates</small>
+                </div>
+
+                <span class="card-studs">● ●</span>
+
+            </article>
+
+
+            <article class="summary-card glass blue-card">
+
+                <span class="summary-icon">✉️</span>
+
+                <div>
+                    <p>UNREAD NOTIFICATIONS</p>
+                    <strong id="unreadCount">0</strong>
+                    <small>Waiting for your attention</small>
+                </div>
+
+                <span class="card-studs">● ●</span>
+
+            </article>
+
+
+            <article class="summary-card glass green-card">
+
+                <span class="summary-icon">🤝</span>
+
+                <div>
+                    <p>CONNECTION UPDATES</p>
+                    <strong id="relationshipCount">0</strong>
+                    <small>Requests and partnerships</small>
+                </div>
+
+                <span class="card-studs">● ●</span>
+
+            </article>
+
+        </section>
+
+
+        <!-- MAIN NOTIFICATION LAYOUT -->
+        <section class="notification-layout">
+
+
+            <!-- NOTIFICATION FEED -->
+            <section class="feed-panel glass">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <div class="eyebrow compact">
+                            <span class="eyebrow-stud"></span>
+                            YOUR UPDATES
+                        </div>
+
+                        <h2>All Notifications</h2>
+
+                        <p>
+                            Manage your activity and stay informed.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                        class="text-action"
+                        id="markAllReadBtn">
+                        ✓ Mark all as read
+                    </button>
+
+                </div>
+
+
+                <!-- FILTERS -->
+                <div class="feed-toolbar">
+
+                    <div class="filter-tabs"
+                        id="filterTabs"
+                        role="group"
+                        aria-label="Notification filters">
+
+                        <button type="button"
+                            class="filter-btn active"
+                            data-filter="all">
+                            All
+                            <span id="allFilterCount">0</span>
+                        </button>
+
+                        <button type="button"
+                            class="filter-btn"
+                            data-filter="unread">
+                            Unread
+                            <span id="unreadFilterCount">0</span>
+                        </button>
+
+                        <button type="button"
+                            class="filter-btn"
+                            data-filter="requests">
+                            Requests
+                        </button>
+
+                        <button type="button"
+                            class="filter-btn"
+                            data-filter="partnerships">
+                            Partnerships
+                        </button>
+
+                        <button type="button"
+                            class="filter-btn"
+                            data-filter="sessions">
+                            Sessions
+                        </button>
+
+                        <button type="button"
+                            class="filter-btn"
+                            data-filter="system">
+                            Other
+                        </button>
+
+                    </div>
+
+
+                    <!-- SEARCH AND SORT -->
+                    <div class="feed-tools">
+
+                        <label class="search-box">
+                            <span>⌕</span>
+
+                            <input type="search"
+                                id="notificationSearch"
+                                placeholder="Search notifications..."
+                                aria-label="Search notifications">
+                        </label>
+
+                        <label class="sort-control">
+                            <span class="sr-only">Sort notifications</span>
+
+                            <select id="sortNotifications">
+                                <option value="newest">Newest first</option>
+                                <option value="oldest">Oldest first</option>
+                            </select>
+                        </label>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FEED INFORMATION -->
+                <div class="feed-status">
+
+                    <span id="feedResultCount">
+                        0 updates
+                    </span>
+
+                    <span id="syncStatus">
+                        <i></i>
+                        Synced with server
+                    </span>
+
+                </div>
+
+
+                <!-- NOTIFICATION LIST -->
+                <div class="notification-list"
+                    id="notificationList"
+                    aria-live="polite"
+                    aria-busy="false">
+
+                </div>
+
+
+                <!-- EMPTY STATE -->
+                <div class="empty-state" id="emptyState" hidden>
+
+                    <div class="empty-brick">🔔</div>
+
+                    <h3 id="emptyTitle">
+                        You're all caught up!
+                    </h3>
+
+                    <p id="emptyDescription">
+                        New updates will appear here when
+                        something happens in your account.
+                    </p>
+
+                    <a href="matches.html"
+                        class="lego-button button-blue">
+                        Explore Matches ↗
+                    </a>
+
+                </div>
+
+
+                <!-- FOOTER ACTIONS -->
+                <div class="feed-footer">
+
+                    <button type="button"
+                        class="danger-text"
+                        id="clearHistoryBtn">
+                        Clear my notification history
+                    </button>
+
+                    <button type="button"
+                        class="text-action"
+                        id="exportNotificationsBtn">
+                        Export history ↓
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- RIGHT SIDEBAR -->
+            <aside class="side-column">
+
+
+                <!-- PREFERENCES -->
+                <section class="side-card glass">
+
+                    <div class="side-title">
+
+                        <span class="side-icon yellow-icon">
+                            ⚙
+                        </span>
+
+                        <div>
+                            <h3>Notification Preferences</h3>
+                            <p>Choose the updates you want to receive.</p>
+                        </div>
+
+                    </div>
+
+
+                    <label class="preference-row">
+
+                        <span>
+                            <strong>Exchange Requests</strong>
+                            <small>New, accepted and declined requests</small>
+                        </span>
+
+                        <input type="checkbox"
+                            data-preference="requests"
+                            checked>
+
+                        <i class="toggle"></i>
+
+                    </label>
+
+
+                    <label class="preference-row">
+
+                        <span>
+                            <strong>Partnership Updates</strong>
+                            <small>New learning partnerships</small>
+                        </span>
+
+                        <input type="checkbox"
+                            data-preference="partnerships"
+                            checked>
+
+                        <i class="toggle"></i>
+
+                    </label>
+
+
+                    <label class="preference-row">
+
+                        <span>
+                            <strong>Session Reminders</strong>
+                            <small>Upcoming learning sessions</small>
+                        </span>
+
+                        <input type="checkbox"
+                            data-preference="sessions"
+                            checked>
+
+                        <i class="toggle"></i>
+
+                    </label>
+
+
+                    <label class="preference-row">
+
+                        <span>
+                            <strong>General Updates</strong>
+                            <small>Other Lumora activities</small>
+                        </span>
+
+                        <input type="checkbox"
+                            data-preference="system"
+                            checked>
+
+                        <i class="toggle"></i>
+
+                    </label>
+
+
+                    <button type="button"
+                        class="outline-button full-width"
+                        id="browserPermissionBtn">
+                        Enable Browser Notifications
+                    </button>
+
+                    <p class="fine-print"
+                        id="browserPermissionStatus">
+                        Browser alerts are optional.
+                    </p>
+
+                </section>
+
+
+                <!-- QUICK LINKS -->
+                <section class="side-card glass">
+
+                    <div class="side-title">
+
+                        <span class="side-icon blue-icon">
+                            🧱
+                        </span>
+
+                        <div>
+                            <h3>Continue Learning</h3>
+                            <p>Your next step is one click away.</p>
+                        </div>
+
+                    </div>
+
+
+                    <a href="matches.html" class="quick-link">
+
+                        <span class="quick-emoji">🧩</span>
+
+                        <span>
+                            <strong>Find Your Match</strong>
+                            <small>Discover skill partners</small>
+                        </span>
+
+                        <b>↗</b>
+
+                    </a>
+
+
+                    <a href="exchange.html" class="quick-link">
+
+                        <span class="quick-emoji">📚</span>
+
+                        <span>
+                            <strong>Learning Workspace</strong>
+                            <small>Continue your sessions</small>
+                        </span>
+
+                        <b>↗</b>
+
+                    </a>
+
+
+                    <a href="profile.html" class="quick-link">
+
+                        <span class="quick-emoji">👤</span>
+
+                        <span>
+                            <strong>My Profile</strong>
+                            <small>Manage your skills</small>
+                        </span>
+
+                        <b>↗</b>
+
+                    </a>
+
+                </section>
+
+
+                <!-- INFORMATION -->
+                <section class="demo-note">
+
+                    <span>💡</span>
+
+                    <p>
+                        <strong>Live Activity Feed</strong><br>
+                        Notifications are stored on the server and stay
+                        in sync across your sessions.
+                    </p>
+
+                </section>
+
+            </aside>
+
+        </section>
+
+    </main>
+
+
+    <!-- TOAST -->
+    <div class="toast"
+        id="notificationToast"
+        role="status"
+        aria-live="polite">
+    </div>
+
+
+    <!-- CLEAR HISTORY CONFIRMATION -->
+    <dialog class="confirm-dialog"
+        id="clearConfirmDialog">
+
+        <form method="dialog">
+
+            <span class="dialog-icon">🧹</span>
+
+            <h2>Clear notification history?</h2>
+
+            <p>
+                This removes your notification history
+                from the server. This action cannot be undone.
+            </p>
+
+            <div class="dialog-actions">
+
+                <button type="button"
+                    class="outline-button"
+                    id="cancelClearBtn">
+                    Keep History
+                </button>
+
+                <button type="button"
+                    class="lego-button button-red"
+                    id="confirmClearBtn">
+                    Clear History
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <footer class="site-footer">
+        © 2026 Lumora Exchange.
+        Learn Together. Grow Together.
+    </footer>
+
+</body>
+</html>

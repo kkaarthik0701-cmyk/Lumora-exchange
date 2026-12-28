@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F3F0E7">
+
+    <title>Lumora Exchange | Build Skills Together</title>
+
+    <meta name="description"
+          content="Lumora Exchange is a creative skill-sharing platform where people exchange knowledge, build skills, and grow together.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Animated background -->
+    <div class="ambient-background" aria-hidden="true">
+        <div class="ambient-blob blob-yellow"></div>
+        <div class="ambient-blob blob-blue"></div>
+        <div class="ambient-blob blob-red"></div>
+        <div class="ambient-blob blob-green"></div>
+    </div>
+
+    <!-- Floating LEGO studs -->
+    <div class="floating-bricks" aria-hidden="true">
+        <div class="floating-stud stud-one"></div>
+        <div class="floating-stud stud-two"></div>
+        <div class="floating-stud stud-three"></div>
+        <div class="floating-stud stud-four"></div>
+        <div class="floating-stud stud-five"></div>
+    </div>
+
+    <!-- NAVBAR -->
+    <header class="navbar glass" id="navbar">
+
+        <a href="#home" class="brand" aria-label="Lumora Exchange home">
+            <span class="brand-mark">
+                <span class="brand-stud"></span>
+                <span class="brand-stud"></span>
+                <span class="brand-stud"></span>
+                <span class="brand-stud"></span>
+            </span>
+
+            <span class="brand-text">
+                Lumora<span>Exchange</span>
+            </span>
+        </a>
+
+        <nav class="nav-links" id="navLinks">
+            <a href="#home" class="nav-link active">Home</a>
+            <a href="#explore" class="nav-link">Explore Skills</a>
+            <a href="#how-it-works" class="nav-link">How it works</a>
+            <a href="#community" class="nav-link">Community</a>
+            <a href="doubt.html" class="nav-link">
+    AI Assistant
+</a>
+<a href="notifications.html" class="nav-link">
+    Notifications
+</a>
+<!-- MODULES DROPDOWN -->
+<details class="modules-dropdown">
+
+    <summary class="nav-link modules-trigger">
+        Modules <span class="dropdown-arrow">▾</span>
+    </summary>
+
+    <div class="modules-menu">
+
+        <a href="profile.html">👤 Student Profile</a>
+
+        <a href="matches.html">🧩 Find Matches</a>
+
+        <a href="agreement.html">🤝 Exchange Agreement</a>
+
+        <a href="balance.html">⚖️ Exchange Balance</a>
+
+        <a href="admin.html">🛠️ Admin Dashboard</a>
+
+    </div>
+
+</details>
+        </nav>
+
+       <div class="nav-actions">
+
+    <a href="auth.html?mode=login"
+       class="btn btn-outline nav-login"
+       id="navLoginLink">
+        Login
+    </a>
+
+    <a href="auth.html?mode=signup"
+       class="btn btn-dark nav-cta"
+       id="navSignupLink">
+        Sign Up <span>↗</span>
+    </a>
+
+    <a href="profile.html"
+       class="btn btn-outline nav-login"
+       id="navProfileLink"
+       hidden>
+        Loading…
+    </a>
+
+    <button type="button"
+       class="btn btn-dark nav-cta"
+       id="navLogoutBtn"
+       hidden>
+        Log Out
+    </button>
+
+    <button class="menu-toggle"
+            id="menuToggle"
+            aria-label="Toggle navigation"
+            aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+</div>
+    </header>
+
+
+    <!-- HERO -->
+    <main>
+
+        <section class="hero section" id="home">
+
+            <div class="hero-content reveal">
+
+                <div class="eyebrow">
+                    <span class="eyebrow-stud"></span>
+                    <span>LEARN • SHARE • BUILD</span>
+                </div>
+
+                <h1>
+                    Your skills.
+                    <span class="hero-highlight">Their skills.</span>
+                    <span class="hero-third">One exchange.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Turn what you know into what you want to learn.
+                    Connect with people, exchange skills, and build
+                    something incredible together.
+                </p>
+
+                <div class="hero-actions">
+
+                    <a href="#explore" class="btn btn-primary">
+                        Explore skills
+                        <span class="button-arrow">↗</span>
+                    </a>
+
+                    <a href="#how-it-works" class="btn btn-outline">
+                        Discover how
+                        <span>→</span>
+                    </a>
+
+                </div>
+
+                <div class="hero-trust">
+
+                    <div class="avatar-stack">
+                        <span class="avatar avatar-yellow">A</span>
+                        <span class="avatar avatar-blue">S</span>
+                        <span class="avatar avatar-red">M</span>
+                        <span class="avatar avatar-green">K</span>
+                    </div>
+
+                    <div class="trust-text">
+                        <strong>Skills are better shared.</strong>
+                        <span>Build your learning community.</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- LEGO HERO ILLUSTRATION -->
+            <div class="hero-visual reveal">
+
+                <div class="hero-card glass">
+
+                    <div class="hero-card-top">
+                        <span class="mini-label">THE SKILL BUILD</span>
+                        <span class="live-dot"></span>
+                    </div>
+
+                    <div class="brick-scene">
+
+                        <div class="brick brick-red">
+                            <span class="stud"></span>
+                            <span class="stud"></span>
+                            <span class="stud"></span>
+                            <span class="stud"></span>
+                        </div>
+
+                        <div class="brick brick-blue">
+                            <span class="stud"></span>
+                            <span class="stud"></span>
+                            <span class="stud"></span>
+                            <span class="stud"></span>
+                        </div>
+
+                        <div class="brick brick-yellow">
+                            <span class="stud"></span>
+                            <span class="stud"></span>
+                        </div>
+
+                        <div class="brick brick-green">
+                            <span class="stud"></span>
+                            <span class="stud"></span>
+                        </div>
+
+                    </div>
+
+                    <div class="exchange-card glass-inner">
+
+                        <div class="exchange-person">
+
+                            <div class="person-icon person-blue">
+                                <span>UI</span>
+                            </div>
+
+                            <div>
+                                <span class="exchange-label">TEACHING</span>
+                                <strong>UI Design</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="exchange-arrow">
+                            <span>⇄</span>
+                        </div>
+
+                        <div class="exchange-person">
+
+                            <div class="person-icon person-yellow">
+                                <span>JS</span>
+                            </div>
+
+                            <div>
+                                <span class="exchange-label">LEARNING</span>
+                                <strong>JavaScript</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="floating-tag tag-one">
+                        <span class="tag-dot dot-green"></span>
+                        <span>Knowledge shared</span>
+                    </div>
+
+                    <div class="floating-tag tag-two">
+                        <span class="tag-dot dot-yellow"></span>
+                        <span>Skills unlocked</span>
+                    </div>
+
+                </div>
+
+                <div class="hero-decoration decor-circle"></div>
+                <div class="hero-decoration decor-square"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- WAVE DIVIDER -->
+        <div class="wave-divider" aria-hidden="true">
+            <svg viewBox="0 0 1440 120"
+                 preserveAspectRatio="none">
+                <path class="wave-one"
+                      d="M0,50 C200,120 400,0 600,50 S1000,120 1200,50 S1400,0 1440,60 L1440,120 L0,120 Z">
+                </path>
+
+                <path class="wave-two"
+                      d="M0,70 C250,10 450,120 700,70 S1100,10 1440,80 L1440,120 L0,120 Z">
+                </path>
+            </svg>
+        </div>
+
+
+        <!-- EXPLORE -->
+        <section class="explore-section section" id="explore">
+
+            <div class="section-heading reveal">
+
+                <div>
+                    <div class="eyebrow">
+                        <span class="eyebrow-stud"></span>
+                        <span>YOUR NEXT BUILD</span>
+                    </div>
+
+                    <h2>
+                        Discover your
+                        <span class="heading-highlight">next skill.</span>
+                    </h2>
+
+                    <p class="section-description">
+                        Find people who know what you want to learn
+                        and share what you already know.
+                    </p>
+                </div>
+
+                <div class="section-side-note">
+                    <span class="note-brick"></span>
+                    <span>Every skill is a building block.</span>
+                </div>
+
+            </div>
+
+
+            <!-- SEARCH -->
+            <div class="search-container glass reveal">
+
+                <div class="search-box">
+
+                    <span class="search-icon" aria-hidden="true">⌕</span>
+
+                    <input
+                        type="search"
+                        id="skillSearch"
+                        placeholder="Search skills, people or interests..."
+                        autocomplete="off"
+                        aria-label="Search skills">
+
+                    <button class="search-clear"
+                            id="searchClear"
+                            aria-label="Clear search">
+                        ×
+                    </button>
+
+                </div>
+
+                <div class="filter-container" id="filterContainer">
+
+                    <button class="filter-btn active"
+                            data-filter="all">
+                        All skills
+                    </button>
+
+                    <button class="filter-btn"
+                            data-filter="design">
+                        Design
+                    </button>
+
+                    <button class="filter-btn"
+                            data-filter="technology">
+                        Technology
+                    </button>
+
+                    <button class="filter-btn"
+                            data-filter="creative">
+                        Creative
+                    </button>
+
+                    <button class="filter-btn"
+                            data-filter="business">
+                        Business
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- SKILL GRID -->
+            <div class="skills-grid" id="skillsGrid">
+
+
+                <article class="skill-card glass reveal"
+                         data-category="design"
+                         data-search="ui ux design figma interface wireframe">
+
+                    <div class="skill-card-top">
+                        <span class="skill-category category-blue">
+                            DESIGN
+                        </span>
+
+                        <div class="skill-brick brick-icon-blue">
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <div class="skill-icon icon-design">
+                        ✦
+                    </div>
+
+                    <h3>UI / UX Design</h3>
+
+                    <p>
+                        Design intuitive interfaces and create
+                        meaningful user experiences.
+                    </p>
+
+                    <div class="skill-meta">
+                        <span>Figma</span>
+                        <span>Wireframes</span>
+                        <span>Prototyping</span>
+                    </div>
+
+                    <div class="skill-card-bottom">
+                        <span class="skill-level">
+                            <span class="level-dot"></span>
+                            Intermediate
+                        </span>
+
+                        <button class="skill-action"
+                                data-skill="UI / UX Design"
+                                aria-label="Explore UI UX Design">
+                            ↗
+                        </button>
+                    </div>
+
+                </article>
+
+
+                <article class="skill-card glass reveal"
+                         data-category="technology"
+                         data-search="python programming coding automation">
+
+                    <div class="skill-card-top">
+                        <span class="skill-category category-yellow">
+                            TECHNOLOGY
+                        </span>
+
+                        <div class="skill-brick brick-icon-yellow">
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <div class="skill-icon icon-python">
+                        Py
+                    </div>
+
+                    <h3>Python</h3>
+
+                    <p>
+                        Learn programming, automation and
+                        build practical applications.
+                    </p>
+
+                    <div class="skill-meta">
+                        <span>Programming</span>
+                        <span>Automation</span>
+                        <span>Logic</span>
+                    </div>
+
+                    <div class="skill-card-bottom">
+                        <span class="skill-level">
+                            <span class="level-dot"></span>
+                            Beginner friendly
+                        </span>
+
+                        <button class="skill-action"
+                                data-skill="Python"
+                                aria-label="Explore Python">
+                            ↗
+                        </button>
+                    </div>
+
+                </article>
+
+
+                <article class="skill-card glass reveal"
+                         data-category="creative"
+                         data-search="photography camera editing light">
+
+                    <div class="skill-card-top">
+                        <span class="skill-category category-red">
+                            CREATIVE
+                        </span>
+
+                        <div class="skill-brick brick-icon-red">
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <div class="skill-icon icon-photo">
+                        ◉
+                    </div>
+
+                    <h3>Photography</h3>
+
+                    <p>
+                        Explore composition, lighting and
+                        storytelling through photographs.
+                    </p>
+
+                    <div class="skill-meta">
+                        <span>Composition</span>
+                        <span>Lighting</span>
+                        <span>Editing</span>
+                    </div>
+
+                    <div class="skill-card-bottom">
+                        <span class="skill-level">
+                            <span class="level-dot"></span>
+                            Intermediate
+                        </span>
+
+                        <button class="skill-action"
+                                data-skill="Photography"
+                                aria-label="Explore Photography">
+                            ↗
+                        </button>
+                    </div>
+
+                </article>
+
+
+                <article class="skill-card glass reveal"
+                         data-category="technology"
+                         data-search="javascript web development frontend coding">
+
+                    <div class="skill-card-top">
+                        <span class="skill-category category-green">
+                            TECHNOLOGY
+                        </span>
+
+                        <div class="skill-brick brick-icon-green">
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <div class="skill-icon icon-js">
+                        JS
+                    </div>
+
+                    <h3>JavaScript</h3>
+
+                    <p>
+                        Build interactive websites and
+                        powerful browser applications.
+                    </p>
+
+                    <div class="skill-meta">
+                        <span>Frontend</span>
+                        <span>DOM</span>
+                        <span>Web apps</span>
+                    </div>
+
+                    <div class="skill-card-bottom">
+                        <span class="skill-level">
+                            <span class="level-dot"></span>
+                            Intermediate
+                        </span>
+
+                        <button class="skill-action"
+                                data-skill="JavaScript"
+                                aria-label="Explore JavaScript">
+                            ↗
+                        </button>
+                    </div>
+
+                </article>
+
+
+                <article class="skill-card glass reveal"
+                         data-category="business"
+                         data-search="marketing branding social media">
+
+                    <div class="skill-card-top">
+                        <span class="skill-category category-red">
+                            BUSINESS
+                        </span>
+
+                        <div class="skill-brick brick-icon-red">
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <div class="skill-icon icon-marketing">
+                        ↗
+                    </div>
+
+                    <h3>Digital Marketing</h3>
+
+                    <p>
+                        Develop marketing strategies and
+                        improve brand visibility.
+                    </p>
+
+                    <div class="skill-meta">
+                        <span>Branding</span>
+                        <span>Social media</span>
+                        <span>SEO</span>
+                    </div>
+
+                    <div class="skill-card-bottom">
+                        <span class="skill-level">
+                            <span class="level-dot"></span>
+                            Beginner friendly
+                        </span>
+
+                        <button class="skill-action"
+                                data-skill="Digital Marketing"
+                                aria-label="Explore Digital Marketing">
+                            ↗
+                        </button>
+                    </div>
+
+                </article>
+
+
+                <article class="skill-card glass reveal"
+                         data-category="design"
+                         data-search="graphic design visual design illustration">
+
+                    <div class="skill-card-top">
+                        <span class="skill-category category-blue">
+                            DESIGN
+                        </span>
+
+                        <div class="skill-brick brick-icon-blue">
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <div class="skill-icon icon-graphic">
+                        ▧
+                    </div>
+
+                    <h3>Graphic Design</h3>
+
+                    <p>
+                        Create visually compelling graphics,
+                        posters and digital content.
+                    </p>
+
+                    <div class="skill-meta">
+                        <span>Illustration</span>
+                        <span>Layouts</span>
+                        <span>Visuals</span>
+                    </div>
+
+                    <div class="skill-card-bottom">
+                        <span class="skill-level">
+                            <span class="level-dot"></span>
+                            Intermediate
+                        </span>
+
+                        <button class="skill-action"
+                                data-skill="Graphic Design"
+                                aria-label="Explore Graphic Design">
+                            ↗
+                        </button>
+                    </div>
+
+                </article>
+
+
+                <article class="skill-card glass reveal"
+                         data-category="technology"
+                         data-search="machine learning artificial intelligence ai">
+
+                    <div class="skill-card-top">
+                        <span class="skill-category category-yellow">
+                            TECHNOLOGY
+                        </span>
+
+                        <div class="skill-brick brick-icon-yellow">
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <div class="skill-icon icon-ai">
+                        AI
+                    </div>
+
+                    <h3>Artificial Intelligence</h3>
+
+                    <p>
+                        Explore AI concepts, tools and
+                        practical intelligent applications.
+                    </p>
+
+                    <div class="skill-meta">
+                        <span>AI</span>
+                        <span>ML basics</span>
+                        <span>Projects</span>
+                    </div>
+
+                    <div class="skill-card-bottom">
+                        <span class="skill-level">
+                            <span class="level-dot"></span>
+                            Beginner friendly
+                        </span>
+
+                        <button class="skill-action"
+                                data-skill="Artificial Intelligence"
+                                aria-label="Explore Artificial Intelligence">
+                            ↗
+                        </button>
+                    </div>
+
+                </article>
+
+
+                <article class="skill-card glass reveal"
+                         data-category="creative"
+                         data-search="video editing filmmaking storytelling">
+
+                    <div class="skill-card-top">
+                        <span class="skill-category category-green">
+                            CREATIVE
+                        </span>
+
+                        <div class="skill-brick brick-icon-green">
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <div class="skill-icon icon-video">
+                        ▶
+                    </div>
+
+                    <h3>Video Editing</h3>
+
+                    <p>
+                        Transform footage into compelling
+                        visual stories.
+                    </p>
+
+                    <div class="skill-meta">
+                        <span>Editing</span>
+                        <span>Transitions</span>
+                        <span>Storytelling</span>
+                    </div>
+
+                    <div class="skill-card-bottom">
+                        <span class="skill-level">
+                            <span class="level-dot"></span>
+                            Intermediate
+                        </span>
+
+                        <button class="skill-action"
+                                data-skill="Video Editing"
+                                aria-label="Explore Video Editing">
+                            ↗
+                        </button>
+                    </div>
+
+                </article>
+
+
+                <article class="skill-card glass reveal"
+                         data-category="business"
+                         data-search="communication public speaking presentation">
+
+                    <div class="skill-card-top">
+                        <span class="skill-category category-red">
+                            BUSINESS
+                        </span>
+
+                        <div class="skill-brick brick-icon-red">
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <div class="skill-icon icon-speaking">
+                        Aa
+                    </div>
+
+                    <h3>Public Speaking</h3>
+
+                    <p>
+                        Build confidence, storytelling skills
+                        and clear communication.
+                    </p>
+
+                    <div class="skill-meta">
+                        <span>Speaking</span>
+                        <span>Confidence</span>
+                        <span>Presentation</span>
+                    </div>
+
+                    <div class="skill-card-bottom">
+                        <span class="skill-level">
+                            <span class="level-dot"></span>
+                            Beginner friendly
+                        </span>
+
+                        <button class="skill-action"
+                                data-skill="Public Speaking"
+                                aria-label="Explore Public Speaking">
+                            ↗
+                        </button>
+                    </div>
+
+                </article>
+
+
+                <article class="skill-card glass reveal"
+                         data-category="technology"
+                         data-search="html css website development">
+
+                    <div class="skill-card-top">
+                        <span class="skill-category category-blue">
+                            TECHNOLOGY
+                        </span>
+
+                        <div class="skill-brick brick-icon-blue">
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <div class="skill-icon icon-web">
+                        &lt;/&gt;
+                    </div>
+
+                    <h3>Web Development</h3>
+
+                    <p>
+                        Create modern websites with
+                        HTML, CSS and responsive layouts.
+                    </p>
+
+                    <div class="skill-meta">
+                        <span>HTML</span>
+                        <span>CSS</span>
+                        <span>Web</span>
+                    </div>
+
+                    <div class="skill-card-bottom">
+                        <span class="skill-level">
+                            <span class="level-dot"></span>
+                            Beginner friendly
+                        </span>
+
+                        <button class="skill-action"
+                                data-skill="Web Development"
+                                aria-label="Explore Web Development">
+                            ↗
+                        </button>
+                    </div>
+
+                </article>
+
+
+                <article class="skill-card glass reveal"
+                         data-category="creative"
+                         data-search="music piano guitar instruments">
+
+                    <div class="skill-card-top">
+                        <span class="skill-category category-green">
+                            CREATIVE
+                        </span>
+
+                        <div class="skill-brick brick-icon-green">
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <div class="skill-icon icon-music">
+                        ♪
+                    </div>
+
+                    <h3>Music</h3>
+
+                    <p>
+                        Discover instruments, rhythm,
+                        creativity and musical expression.
+                    </p>
+
+                    <div class="skill-meta">
+                        <span>Rhythm</span>
+                        <span>Instruments</span>
+                        <span>Practice</span>
+                    </div>
+
+                    <div class="skill-card-bottom">
+                        <span class="skill-level">
+                            <span class="level-dot"></span>
+                            Beginner friendly
+                        </span>
+
+                        <button class="skill-action"
+                                data-skill="Music"
+                                aria-label="Explore Music">
+                            ↗
+                        </button>
+                    </div>
+
+                </article>
+
+
+                <article class="skill-card glass reveal"
+                         data-category="business"
+                         data-search="entrepreneurship business startup strategy">
+
+                    <div class="skill-card-top">
+                        <span class="skill-category category-yellow">
+                            BUSINESS
+                        </span>
+
+                        <div class="skill-brick brick-icon-yellow">
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <div class="skill-icon icon-business">
+                        $
+                    </div>
+
+                    <h3>Entrepreneurship</h3>
+
+                    <p>
+                        Learn to develop ideas, validate
+                        products and build businesses.
+                    </p>
+
+                    <div class="skill-meta">
+                        <span>Strategy</span>
+                        <span>Ideas</span>
+                        <span>Startups</span>
+                    </div>
+
+                    <div class="skill-card-bottom">
+                        <span class="skill-level">
+                            <span class="level-dot"></span>
+                            Beginner friendly
+                        </span>
+
+                        <button class="skill-action"
+                                data-skill="Entrepreneurship"
+                                aria-label="Explore Entrepreneurship">
+                            ↗
+                        </button>
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <div class="empty-state glass" id="emptyState">
+                <div class="empty-icon">🧱</div>
+                <h3>No bricks found!</h3>
+                <p>Try searching for another skill or category.</p>
+
+                <button class="btn btn-primary"
+                        id="resetFilters">
+                    Reset search
+                </button>
+            </div>
+
+
+            <div class="explore-footer reveal">
+                <span>Different skills. One community.</span>
+
+                <a href="#community" class="text-link">
+                    Join the build <span>↗</span>
+                </a>
+            </div>
+
+        </section>
+
+
+        <!-- HOW IT WORKS -->
+        <section class="how-section section" id="how-it-works">
+
+            <div class="section-heading centered reveal">
+
+                <div class="eyebrow">
+                    <span class="eyebrow-stud"></span>
+                    <span>THE BUILDING PROCESS</span>
+                </div>
+
+                <h2>
+                    Three steps.
+                    <span class="heading-highlight">
+                        Endless possibilities.
+                    </span>
+                </h2>
+
+                <p class="section-description">
+                    Knowledge exchange doesn't need to be complicated.
+                </p>
+
+            </div>
+
+
+            <div class="steps-grid">
+
+                <article class="step-card glass reveal">
+
+                    <div class="step-number step-yellow">
+                        01
+                    </div>
+
+                    <div class="step-illustration">
+                        <div class="step-brick brick-yellow">
+                            <span class="stud"></span>
+                            <span class="stud"></span>
+                            <span class="stud"></span>
+                        </div>
+                    </div>
+
+                    <h3>Build your profile</h3>
+
+                    <p>
+                        Showcase what you know, your interests,
+                        and the skills you want to discover.
+                    </p>
+
+                </article>
+
+
+                <article class="step-card glass reveal">
+
+                    <div class="step-number step-blue">
+                        02
+                    </div>
+
+                    <div class="step-illustration">
+                        <div class="step-brick brick-blue">
+                            <span class="stud"></span>
+                            <span class="stud"></span>
+                            <span class="stud"></span>
+                        </div>
+                    </div>
+
+                    <h3>Find your match</h3>
+
+                    <p>
+                        Discover people with complementary
+                        skills and shared learning goals.
+                    </p>
+
+                </article>
+
+
+                <article class="step-card glass reveal">
+
+                    <div class="step-number step-green">
+                        03
+                    </div>
+
+                    <div class="step-illustration">
+                        <div class="step-brick brick-green">
+                            <span class="stud"></span>
+                            <span class="stud"></span>
+                            <span class="stud"></span>
+                        </div>
+                    </div>
+
+                    <h3>Exchange & grow</h3>
+
+                    <p>
+                        Connect, share knowledge, learn
+                        together and track your progress.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- COMMUNITY -->
+        <section class="community-section section" id="community">
+
+            <div class="community-card reveal">
+
+                <div class="community-content">
+
+                    <div class="eyebrow eyebrow-light">
+                        <span class="eyebrow-stud"></span>
+                        <span>BUILD SOMETHING TOGETHER</span>
+                    </div>
+
+                    <h2>
+                        Your next skill
+                        <span>starts with a connection.</span>
+                    </h2>
+
+                    <p>
+                        Don't just collect skills.
+                        Exchange them. Share knowledge.
+                        Build your next version.
+                    </p>
+
+                    <a href="#explore" class="btn btn-light">
+                        Start exploring
+                        <span>↗</span>
+                    </a>
+
+                </div>
+
+
+                <div class="community-art" aria-hidden="true">
+
+                    <div class="community-brick cb-one">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="community-brick cb-two">
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="community-brick cb-three">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="community-brick cb-four">
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <div class="footer-top">
+
+            <a href="#home" class="brand footer-brand">
+
+                <span class="brand-mark">
+                    <span class="brand-stud"></span>
+                    <span class="brand-stud"></span>
+                    <span class="brand-stud"></span>
+                    <span class="brand-stud"></span>
+                </span>
+
+                <span class="brand-text">
+                    Lumora<span>Exchange</span>
+                </span>
+
+            </a>
+
+            <p>
+                Build skills. Share knowledge.
+                Connect through learning.
+            </p>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            <span>
+                © <span id="year"></span> Lumora Exchange
+            </span>
+
+            <span class="footer-note">
+                Made for people who love to build.
+            </span>
+
+            <a href="#home" class="back-top">
+                Back to top ↑
+            </a>
+
+        </div>
+
+    </footer>
+
+
+    <!-- TOAST -->
+    <div class="toast" id="toast" role="status" aria-live="polite">
+        <span class="toast-icon">🧱</span>
+        <span id="toastMessage">Welcome to Lumora!</span>
+    </div>
+
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
