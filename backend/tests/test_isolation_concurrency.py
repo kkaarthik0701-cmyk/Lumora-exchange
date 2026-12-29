@@ -284,3 +284,16 @@ def test_admin_list_pagination(app):
     assert bad.status_code == 200
     assert len(bad.get_json()["data"]["students"]) == 1
 
+
+def test_security_headers_present(client):
+    res = client.get("/api/health")
+    assert res.status_code == 200
+    assert res.headers.get("X-Content-Type-Options") == "nosniff"
+    assert res.headers.get("X-Frame-Options") == "DENY"
+    assert res.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
+    csp = res.headers.get("Content-Security-Policy", "")
+    assert "default-src 'self'" in csp
+    assert "frame-ancestors 'none'" in csp
+    assert "connect-src 'self'" in csp
+
+

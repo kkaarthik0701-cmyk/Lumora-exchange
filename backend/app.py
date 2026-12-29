@@ -9,6 +9,7 @@ from flask import Flask, jsonify, request, send_from_directory, session
 from flask_cors import CORS
 from sqlalchemy import text
 from werkzeug.exceptions import HTTPException
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
@@ -29,6 +30,10 @@ def create_app(config_name: str | None = None, config_overrides: dict | None = N
     app.config.from_object(config_cls)
     if config_overrides:
         app.config.update(config_overrides)
+
+    # Trust reverse proxy headers (X-Forwarded-For / X-Forwarded-Proto) in production
+    if app.config.get("ENV") == "production":
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     # Ensure local instance & upload directories exist
     (BASE_DIR / "instance").mkdir(parents=True, exist_ok=True)
@@ -79,6 +84,19 @@ def create_app(config_name: str | None = None, config_overrides: dict | None = N
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; "
+            "script-src 'self' https://cdn.jsdelivr.net; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com data:; "
+            "img-src 'self' data: blob:; "
+            "media-src 'self' blob:; "
+            "connect-src 'self'; "
+            "frame-ancestors 'none'; "
+            "base-uri 'self'; "
+            "form-action 'self'",
+        )
         if app.config.get("ENV") == "production":
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 
@@ -165,7 +183,7 @@ app = create_app()
 
 if __name__ == "__main__":
     app.run(
-        host="0.0.0.0",
+        host=os.getenv("HOST", "127.0.0.1"),
         port=int(os.getenv("PORT", "5000")),
         debug=app.config.get("DEBUG", False),
     )

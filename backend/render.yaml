@@ -3,7 +3,8 @@ services:
     name: lumora-exchange
     runtime: python
     buildCommand: pip install -r backend/requirements-prod.txt
-    startCommand: gunicorn --chdir backend app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60
+    # Use 1 worker + 4 threads until Redis is connected for RATELIMIT_STORAGE_URI
+    startCommand: gunicorn --chdir backend app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60
     healthCheckPath: /api/health
     envVars:
       - key: FLASK_ENV
@@ -14,14 +15,42 @@ services:
         fromDatabase:
           name: lumora-db
           property: connectionString
-      - key: EMAIL_PROVIDER
-        value: resend
-      - key: STORAGE_PROVIDER
-        value: s3
-      - key: AI_PROVIDER
-        value: gemini
+      - key: APP_BASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
       - key: DEFAULT_TIMEZONE
         value: Asia/Kolkata
+      - key: ADMIN_NAME
+        value: Administrator
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: EMAIL_PROVIDER
+        value: resend
+      - key: EMAIL_FROM
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: STORAGE_PROVIDER
+        value: s3
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: AI_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: RATELIMIT_STORAGE_URI
+        value: memory://
 
 databases:
   - name: lumora-db

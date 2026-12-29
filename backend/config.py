@@ -131,10 +131,19 @@ class ProductionConfig(BaseConfig):
 
     @classmethod
     def validate(cls) -> None:
+        import logging
+
+        logger = logging.getLogger(__name__)
         if not os.getenv("SECRET_KEY") or cls.SECRET_KEY.startswith("dev-only") or len(cls.SECRET_KEY) < 32:
             raise RuntimeError(
                 "SECRET_KEY must be set to a random string of at least 32 characters in production."
             )
+        if cls.STORAGE_PROVIDER == "local":
+            logger.warning("SECURITY: STORAGE_PROVIDER=local uses ephemeral disk in cloud hosting. Switch to s3/R2 for production.")
+        if cls.EMAIL_PROVIDER == "console":
+            logger.warning("SECURITY: EMAIL_PROVIDER=console logs OTP/reset links to stdout. Switch to resend/smtp for production.")
+        if cls.RATELIMIT_STORAGE_URI.startswith("memory://"):
+            logger.warning("OPS: RATELIMIT_STORAGE_URI=memory:// is per-worker only. Use Redis for multi-worker production.")
 
 
 CONFIG_MAP = {
