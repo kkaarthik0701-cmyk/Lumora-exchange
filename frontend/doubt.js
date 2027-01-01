@@ -2,7 +2,7 @@
 /* =====================================================
    LUMORA EXCHANGE
    AI DOUBT ASSISTANT
-   Backend-integrated (scoped conversations + attachments)
+   Backend-integrated (scoped conversations + multimodal)
 ===================================================== */
 
 
@@ -14,32 +14,78 @@ let conversations = [];
 let activeConversation = null;
 let currentConversationId = null;
 let isResponding = false;
+let activeAbortController = null;
+let lastFailedPayload = null;
 
 // Selected files waiting to be sent.
 let pendingAttachments = [];
 
-// Maximum 10 attachments per message.
-const MAX_ATTACHMENTS = 10;
+// Capabilities synced from /api/ai/capabilities
+let aiCapabilities = {
+    provider: "demo",
+    demoMode: true,
+    maxFileBytes: 20 * 1024 * 1024,
+    maxRequestBytes: 25 * 1024 * 1024,
+    maxAttachments: 10,
+    supportedDocuments: [
+        ".pdf", ".docx", ".pptx", ".xlsx", ".csv", ".txt", ".md", ".markdown",
+        ".rtf", ".json", ".xml", ".html", ".htm", ".css", ".py", ".js", ".mjs",
+        ".ts", ".tsx", ".jsx", ".java", ".c", ".h", ".cpp", ".hpp", ".cs",
+        ".go", ".rs", ".sql", ".sh", ".yaml", ".yml", ".toml", ".ini", ".log"
+    ],
+    supportedImages: [".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"],
+    supportedAudio: [".webm", ".ogg", ".m4a", ".mp4", ".mp3", ".wav"]
+};
 
-// Voice recording variables.
+// Voice recording & dictation variables.
 let mediaRecorder = null;
 let recordingChunks = [];
 let microphoneStream = null;
+let speechRecognition = null;
+let isDictating = false;
+let dictationBaseText = "";
 
 const $ = id => document.getElementById(id);
 
 
 /* =========================================
-   02. API HELPERS
+   02. ERROR BANNER & API HELPERS
 ========================================= */
 
-function handleApiError(error) {
+function showErrorBanner(message, canRetry = false) {
+    const banner = $("aiErrorBanner");
+    const textEl = $("aiErrorText");
+    const retryBtn = $("retryMessageBtn");
+    if (!banner || !textEl) return;
+    textEl.textContent = message;
+    if (retryBtn) retryBtn.hidden = !canRetry;
+    banner.hidden = false;
+}
+
+function hideErrorBanner() {
+    const banner = $("aiErrorBanner");
+    if (banner) banner.hidden = true;
+}
+
+function handleApiError(error, canRetry = false) {
     console.error("Lumora AI API error:", error);
-    window.alert(
+    showErrorBanner(
         error && error.message
             ? error.message
-            : "Unable to reach the server. Please try again."
+            : "Unable to reach the server. Please try again.",
+        canRetry
     );
+}
+
+async function loadCapabilities() {
+    try {
+        const caps = await LumoraAPI.get("/api/ai/capabilities");
+        if (caps && typeof caps === "object") {
+            aiCapabilities = Object.assign({}, aiCapabilities, caps);
+        }
+    } catch (_err) {
+        // Keep safe defaults if capabilities endpoint is temporarily unavailable
+    }
 }
 
 
@@ -91,8 +137,146 @@ function getTime(isoString) {
 
 
 /* =========================================
-   05. SAFE MESSAGE DISPLAY
+   05. SAFE MARKDOWN & MESSAGE DISPLAY
 ========================================= */
+
+function appendInlineFormatted(parent, text) {
+    const tokenRe = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+    let lastIndex = 0;
+    let match;
+    while ((match = tokenRe.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+            parent.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+        }
+        const tok = match[0];
+        if (tok.startsWith("**") && tok.endsWith("**")) {
+            const strong = document.createElement("strong");
+            strong.textContent = tok.slice(2, -2);
+            parent.appendChild(strong);
+        } else if (tok.startsWith("`") && tok.endsWith("`")) {
+            const code = document.createElement("code");
+            code.className = "inline-code";
+            code.textContent = tok.slice(1, -1);
+            parent.appendChild(code);
+        }
+        lastIndex = tokenRe.lastIndex;
+    }
+    if (lastIndex < text.length) {
+        parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+    }
+}
+
+function createCodeBlockElement(lang, codeText) {
+    const wrap = document.createElement("div");
+    wrap.className = "code-block-wrap";
+
+    const header = document.createElement("div");
+    header.className = "code-block-header";
+
+    const langLabel = document.createElement("span");
+    langLabel.textContent = lang || "code";
+
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "code-copy-btn";
+    copyBtn.textContent = "Copy";
+    copyBtn.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(codeText);
+            copyBtn.textContent = "Copied";
+            setTimeout(() => { copyBtn.textContent = "Copy"; }, 1500);
+        } catch (_err) {
+            copyBtn.textContent = "Copy failed";
+        }
+    });
+
+    header.append(langLabel, copyBtn);
+
+    const pre = document.createElement("pre");
+    const code = document.createElement("code");
+    code.textContent = codeText;
+    pre.appendChild(code);
+
+    wrap.append(header, pre);
+    return wrap;
+}
+
+function renderFormattedText(container, text) {
+    const raw = String(text || "");
+    const fenceRe = /```([a-zA-Z0-9_+#.-]*)\n([\s\S]*?)```/g;
+    let lastIndex = 0;
+    let match;
+
+    const renderPlainSegment = segment => {
+        const lines = segment.split(/\r?\n/);
+        let listEl = null;
+        let listTag = null;
+
+        const flushList = () => {
+            if (listEl) {
+                container.appendChild(listEl);
+                listEl = null;
+                listTag = null;
+            }
+        };
+
+        for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed) {
+                flushList();
+                continue;
+            }
+            const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+            if (headingMatch) {
+                flushList();
+                const h = document.createElement(headingMatch[1].length <= 2 ? "h3" : "h4");
+                appendInlineFormatted(h, headingMatch[2]);
+                container.appendChild(h);
+                continue;
+            }
+            const ulMatch = trimmed.match(/^[-*•]\s+(.+)$/);
+            if (ulMatch) {
+                if (listTag !== "ul") {
+                    flushList();
+                    listTag = "ul";
+                    listEl = document.createElement("ul");
+                }
+                const li = document.createElement("li");
+                appendInlineFormatted(li, ulMatch[1]);
+                listEl.appendChild(li);
+                continue;
+            }
+            const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+            if (olMatch) {
+                if (listTag !== "ol") {
+                    flushList();
+                    listTag = "ol";
+                    listEl = document.createElement("ol");
+                }
+                const li = document.createElement("li");
+                appendInlineFormatted(li, olMatch[1]);
+                listEl.appendChild(li);
+                continue;
+            }
+            flushList();
+            const p = document.createElement("p");
+            appendInlineFormatted(p, line);
+            container.appendChild(p);
+        }
+        flushList();
+    };
+
+    while ((match = fenceRe.exec(raw)) !== null) {
+        if (match.index > lastIndex) {
+            renderPlainSegment(raw.slice(lastIndex, match.index));
+        }
+        container.appendChild(createCodeBlockElement(match[1], match[2].replace(/\n$/, "")));
+        lastIndex = fenceRe.lastIndex;
+    }
+    if (lastIndex < raw.length) {
+        renderPlainSegment(raw.slice(lastIndex));
+    }
+}
 
 function renderMessage(message) {
 
@@ -108,9 +292,13 @@ function renderMessage(message) {
     const content = document.createElement("div");
     content.className = "message-content";
 
-    const paragraph = document.createElement("p");
-    paragraph.textContent = message.content;
-    content.appendChild(paragraph);
+    if (message.role === "assistant") {
+        renderFormattedText(content, message.content);
+    } else {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = message.content;
+        content.appendChild(paragraph);
+    }
 
     // Display attached files stored on the server.
     if (message.attachments && message.attachments.length > 0) {
@@ -197,6 +385,7 @@ function renderHistory() {
 
         selectButton.addEventListener("click", async () => {
             if (isResponding || conversation.id === currentConversationId) return;
+            hideErrorBanner();
             try {
                 await loadConversation(conversation.id);
                 renderEverything();
@@ -269,19 +458,41 @@ async function sendMessage(text) {
 
     if (isResponding) return;
 
+    hideErrorBanner();
+
     if (message.length > 2000) {
-        window.alert("Your message cannot exceed 2000 characters.");
+        showErrorBanner("Your message cannot exceed 2000 characters.");
         return;
     }
 
-    if (pendingAttachments.length > MAX_ATTACHMENTS) {
-        window.alert(`You can attach at most ${MAX_ATTACHMENTS} files per message.`);
+    if (pendingAttachments.length > aiCapabilities.maxAttachments) {
+        showErrorBanner(`You can attach at most ${aiCapabilities.maxAttachments} files per message.`);
         return;
     }
+
+    const totalAttachmentBytes = pendingAttachments.reduce((acc, item) => acc + (item.size || 0), 0);
+    if (totalAttachmentBytes > aiCapabilities.maxRequestBytes) {
+        const mb = (aiCapabilities.maxRequestBytes / (1024 * 1024)).toFixed(0);
+        showErrorBanner(
+            `Combined attachments exceed the ${mb} MB request limit. Please upload fewer or smaller files at once.`
+        );
+        return;
+    }
+
+    lastFailedPayload = {
+        text: message,
+        attachments: pendingAttachments.slice()
+    };
 
     isResponding = true;
+    activeAbortController = new AbortController();
     $("sendBtn").disabled = true;
     $("typingIndicator").hidden = false;
+    if ($("typingStatusText")) {
+        $("typingStatusText").textContent = pendingAttachments.length > 0
+            ? "Uploading, extracting & analysing..."
+            : "Lumora is thinking...";
+    }
 
     try {
 
@@ -302,12 +513,14 @@ async function sendMessage(text) {
 
             data = await LumoraAPI.upload(
                 "/api/ai/conversations/" + encodeURIComponent(conversationId) + "/messages",
-                formData
+                formData,
+                { signal: activeAbortController.signal }
             );
         } else {
             data = await LumoraAPI.post(
                 "/api/ai/conversations/" + encodeURIComponent(conversationId) + "/messages",
-                { content: message }
+                { content: message },
+                { signal: activeAbortController.signal }
             );
         }
 
@@ -319,6 +532,7 @@ async function sendMessage(text) {
             activeConversation.title = data.conversationTitle || activeConversation.title;
         }
 
+        lastFailedPayload = null;
         clearPendingAttachments();
 
         $("messageInput").value = "";
@@ -329,9 +543,14 @@ async function sendMessage(text) {
         renderEverything();
 
     } catch (error) {
-        handleApiError(error);
+        if (error && error.name === "AbortError") {
+            showErrorBanner("Request cancelled.", true);
+        } else {
+            handleApiError(error, true);
+        }
     } finally {
         isResponding = false;
+        activeAbortController = null;
         $("sendBtn").disabled = false;
         $("typingIndicator").hidden = true;
     }
@@ -346,6 +565,7 @@ async function sendMessage(text) {
 $("newChatBtn").addEventListener("click", async () => {
 
     if (isResponding) return;
+    hideErrorBanner();
 
     try {
         await createConversation();
@@ -444,11 +664,12 @@ $("messageInput").addEventListener("input", () => {
 
 
 /* =========================================
-   13. FORM SUBMISSION
+   13. FORM SUBMISSION, CANCEL & RETRY
 ========================================= */
 
 $("chatForm").addEventListener("submit", event => {
     event.preventDefault();
+    if (isDictating) stopDictation();
     sendMessage($("messageInput").value);
 });
 
@@ -460,6 +681,26 @@ $("messageInput").addEventListener("keydown", event => {
     }
 
 });
+
+if ($("cancelRequestBtn")) {
+    $("cancelRequestBtn").addEventListener("click", () => {
+        if (activeAbortController) {
+            activeAbortController.abort();
+        }
+    });
+}
+
+if ($("retryMessageBtn")) {
+    $("retryMessageBtn").addEventListener("click", () => {
+        if (!lastFailedPayload || isResponding) return;
+        const textToRetry = lastFailedPayload.text;
+        sendMessage(textToRetry);
+    });
+}
+
+if ($("dismissErrorBtn")) {
+    $("dismissErrorBtn").addEventListener("click", hideErrorBanner);
+}
 
 
 /* =========================================
@@ -507,20 +748,46 @@ $("chooseImagesBtn").addEventListener("click", () => {
     $("imageInput").click();
 });
 
+if ($("chooseAudioBtn")) {
+    $("chooseAudioBtn").addEventListener("click", () => {
+        attachmentMenu.hidden = true;
+        $("audioInput").click();
+    });
+}
+
 
 /* =========================================
    14B. FILE VALIDATION AND SELECTION
 ========================================= */
 
+function getFileExtension(filename) {
+    const idx = filename.lastIndexOf(".");
+    return idx >= 0 ? filename.slice(idx).toLowerCase() : "";
+}
+
 function addSelectedFiles(fileList, kind) {
 
     const files = Array.from(fileList);
+    hideErrorBanner();
 
     for (const file of files) {
 
-        if (pendingAttachments.length >= MAX_ATTACHMENTS) {
-            window.alert(`You can attach at most ${MAX_ATTACHMENTS} files per message.`);
+        if (pendingAttachments.length >= aiCapabilities.maxAttachments) {
+            showErrorBanner(`You can attach at most ${aiCapabilities.maxAttachments} files per message.`);
             break;
+        }
+
+        if (file.size === 0) {
+            showErrorBanner(`"${file.name}" is empty (0 bytes) and cannot be uploaded.`);
+            continue;
+        }
+
+        if (file.size > aiCapabilities.maxFileBytes) {
+            const mb = (aiCapabilities.maxFileBytes / (1024 * 1024)).toFixed(0);
+            showErrorBanner(
+                `"${file.name}" exceeds the ${mb} MB upload limit. Please split it or upload the relevant pages.`
+            );
+            continue;
         }
 
         const alreadyAdded = pendingAttachments.some(
@@ -532,12 +799,39 @@ function addSelectedFiles(fileList, kind) {
 
         if (alreadyAdded) continue;
 
+        const ext = getFileExtension(file.name);
+        let resolvedKind = kind;
+        if (resolvedKind === "document" && aiCapabilities.supportedAudio.includes(ext)) {
+            resolvedKind = "audio";
+        }
+        if (resolvedKind === "document") {
+            if ([".doc", ".ppt", ".xls"].includes(ext)) {
+                const modern = ext === ".doc" ? ".docx" : ext === ".ppt" ? ".pptx" : ".xlsx";
+                showErrorBanner(
+                    `"${file.name}" uses a legacy ${ext} format. Please save it as ${modern} or .pdf and upload again.`
+                );
+                continue;
+            }
+            if (!aiCapabilities.supportedDocuments.includes(ext)) {
+                showErrorBanner(
+                    `"${file.name}" is not a supported document type. Supported: PDF, DOCX, PPTX, XLSX, CSV, TXT, MD, and code files.`
+                );
+                continue;
+            }
+        }
+        if (resolvedKind === "audio" && ext && !aiCapabilities.supportedAudio.includes(ext)) {
+            showErrorBanner(
+                `"${file.name}" is not a supported audio format. Supported: MP3, WAV, M4A, MP4, OGG, WEBM.`
+            );
+            continue;
+        }
+
         pendingAttachments.push({
             file,
             name: file.name,
             type: file.type || "application/octet-stream",
             size: file.size,
-            kind,
+            kind: resolvedKind,
             previewUrl: URL.createObjectURL(file)
         });
 
@@ -555,6 +849,109 @@ $("imageInput").addEventListener("change", event => {
     addSelectedFiles(event.target.files, "image");
     event.target.value = "";
 });
+
+if ($("audioInput")) {
+    $("audioInput").addEventListener("change", event => {
+        addSelectedFiles(event.target.files, "audio");
+        event.target.value = "";
+    });
+}
+
+
+/* =========================================
+   14B2. INLINE SPEECH-TO-TEXT DICTATION
+========================================= */
+
+function setDictateUI(active) {
+    isDictating = active;
+    const btn = $("dictateBtn");
+    if (!btn) return;
+    btn.classList.toggle("dictating", active);
+    btn.setAttribute("aria-pressed", String(active));
+    btn.title = active ? "Stop dictation" : "Dictate with your microphone";
+}
+
+function stopDictation() {
+    if (speechRecognition) {
+        try {
+            speechRecognition.stop();
+        } catch (_err) {
+            // Ignore already-stopped state
+        }
+    }
+    setDictateUI(false);
+}
+
+if ($("dictateBtn")) {
+    $("dictateBtn").addEventListener("click", () => {
+        hideErrorBanner();
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+            // Browser lacks live Web Speech API -> fall back to audio recording attachment
+            $("voiceRecordBtn").click();
+            return;
+        }
+
+        if (isDictating) {
+            stopDictation();
+            return;
+        }
+
+        const input = $("messageInput");
+        dictationBaseText = input.value.trim();
+
+        speechRecognition = new SpeechRecognition();
+        speechRecognition.lang = navigator.language || "en-US";
+        speechRecognition.interimResults = true;
+        speechRecognition.continuous = true;
+
+        speechRecognition.onstart = () => {
+            setDictateUI(true);
+            input.focus();
+        };
+
+        speechRecognition.onresult = event => {
+            let finalPart = "";
+            let interimPart = "";
+            for (let i = 0; i < event.results.length; i++) {
+                const transcript = event.results[i][0].transcript;
+                if (event.results[i].isFinal) {
+                    finalPart += transcript + " ";
+                } else {
+                    interimPart += transcript;
+                }
+            }
+            const spoken = (finalPart + interimPart).trim();
+            const combined = dictationBaseText
+                ? (spoken ? dictationBaseText + " " + spoken : dictationBaseText)
+                : spoken;
+            input.value = combined.slice(0, 2000);
+            updateCharacterCount();
+            autoResizeInput();
+        };
+
+        speechRecognition.onerror = event => {
+            setDictateUI(false);
+            if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+                showErrorBanner("Microphone permission was denied. Please allow microphone access to dictate.");
+            } else if (event.error !== "aborted" && event.error !== "no-speech") {
+                showErrorBanner("Voice dictation encountered an error (" + event.error + "). You can also record an audio note from +.");
+            }
+        };
+
+        speechRecognition.onend = () => {
+            setDictateUI(false);
+        };
+
+        try {
+            speechRecognition.start();
+        } catch (err) {
+            setDictateUI(false);
+            showErrorBanner("Could not start voice dictation. Please try again.");
+        }
+    });
+}
 
 
 /* =========================================
@@ -632,9 +1029,8 @@ $("voiceRecordBtn").addEventListener("click", async () => {
     if (!navigator.mediaDevices ||
         !navigator.mediaDevices.getUserMedia ||
         !window.MediaRecorder) {
-        window.alert(
-            "Voice recording is not supported in this browser. " +
-            "Please use an updated browser and a secure connection."
+        showErrorBanner(
+            "Voice recording is not supported in this browser. Please use an updated browser and a secure connection."
         );
         return;
     }
@@ -693,9 +1089,8 @@ $("voiceRecordBtn").addEventListener("click", async () => {
 
     } catch (error) {
         console.error("Microphone error:", error);
-        window.alert(
-            "Microphone access was denied or unavailable. " +
-            "Please allow microphone permission and try again."
+        showErrorBanner(
+            "Microphone access was denied or unavailable. Please allow microphone permission and try again."
         );
         if (microphoneStream) {
             microphoneStream.getTracks().forEach(track => track.stop());
@@ -731,7 +1126,10 @@ async function initializeAssistant() {
             );
         }
 
-        await refreshConversations();
+        await Promise.all([
+            loadCapabilities(),
+            refreshConversations()
+        ]);
 
         if (conversations.length > 0) {
             currentConversationId = conversations[0].id;
@@ -741,7 +1139,6 @@ async function initializeAssistant() {
         renderEverything();
         updateCharacterCount();
 
-        console.log("Lumora AI Doubt Assistant initialized successfully.");
     } catch (error) {
         handleApiError(error);
     }

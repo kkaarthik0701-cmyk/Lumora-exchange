@@ -5,10 +5,19 @@ services:
     buildCommand: pip install -r backend/requirements-prod.txt
     # Use 1 worker + 4 threads until Redis is connected for RATELIMIT_STORAGE_URI
     startCommand: gunicorn --chdir backend app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60
+    # Runs Alembic migrations on fresh databases. If deploying onto an EXISTING database that
+    # was previously created by db.create_all(), back it up first and run once in Render Shell:
+    #   flask --app backend/app.py db stamp 51f49a85203f
+    # Do NOT run `flask db stamp` blindly on a partially-migrated schema.
+    preDeployCommand: flask --app backend/app.py db upgrade
     healthCheckPath: /api/health
     envVars:
       - key: FLASK_ENV
         value: production
+      - key: AUTO_CREATE_SCHEMA
+        value: "false"
+      - key: SESSION_TOKEN_HOURS
+        value: "24"
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
@@ -49,9 +58,17 @@ services:
         value: gemini
       - key: GEMINI_API_KEY
         sync: false
+      - key: AI_MAX_PDF_PAGES
+        value: "40"
+      - key: AI_MAX_ATTACHMENT_TEXT_CHARS
+        value: "30000"
+      - key: AI_REQUEST_TIMEOUT
+        value: "45"
       - key: RATELIMIT_STORAGE_URI
         value: memory://
 
 databases:
   - name: lumora-db
+    # WARNING: Render free Postgres databases expire after 30 days (data deleted).
+    # Upgrade to a paid Postgres plan (or set up scheduled backups) before production use.
     plan: free

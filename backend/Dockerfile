@@ -15,4 +15,5 @@ ENV PORT=5000
 
 EXPOSE 5000
 
-CMD ["sh", "-c", "gunicorn --chdir backend app:app --bind 0.0.0.0:${PORT} --workers 2 --threads 4 --timeout 60"]
+# 1 worker + 4 threads matches memory:// rate limiter storage until Redis is configured
+CMD ["sh", "-c", "gunicorn --chdir backend app:app --bind 0.0.0.0:${PORT} --workers 1 --threads 4 --timeout 60"]

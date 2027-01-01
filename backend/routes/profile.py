@@ -185,13 +185,21 @@ def upload_photo():
     db.session.flush()
     prof.photo_file_id = record.id
 
+    old_stored_key = None
     if old_photo_id:
         old_rec = db.session.get(EvidenceFile, old_photo_id)
         if old_rec:
-            delete_stored_file(old_rec.stored_key)
+            old_stored_key = old_rec.stored_key
             db.session.delete(old_rec)
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:  # noqa: BLE001
+        db.session.rollback()
+        delete_stored_file(stored_key)
+        return fail("Could not save the photo. Please try again.", status=500)
+    if old_stored_key:
+        delete_stored_file(old_stored_key)
     return ok({"photoUrl": f"/api/files/{record.id}", "file": record.to_dict()}, status=201)
 
 
@@ -317,9 +325,10 @@ def delete_evidence(file_id: str):
     record = EvidenceFile.query.filter_by(id=file_id, user_id=user.id, purpose="evidence").first()
     if record is None:
         return fail("Evidence file not found.", status=404)
-    delete_stored_file(record.stored_key)
+    stored_key = record.stored_key
     db.session.delete(record)
     db.session.commit()
+    delete_stored_file(stored_key)
     return ok(message="Evidence removed.")
 
 

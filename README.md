@@ -42,11 +42,13 @@ All endpoints live under `/api/` and return `{"ok": true, "data": ..., "message"
 - Skills & profiles: `/api/skills`, `/api/skills/categories`, `/api/profile/me`, `/api/profile/skills`, `/api/profile/projects`, `/api/profile/photo`, `/api/profile/evidence`, `/api/profiles/<id>`
 - Matching & agreements: `/api/matches/discover`, `/api/matches/requests`, `/api/partnerships`, `/api/agreements`
 - Workspace: `/api/partnerships/<id>/workspace`, `/goals`, `/tasks`, `/sessions`, `/resources`, `/journal`
-- Credits: `/api/balance/summary`, `/api/balance/transactions`, `/api/balance/exchanges`, `/api/balance/export`
+- Credits: `/api/balance/summary`, `/api/balance/transactions`, `/api/balance/exchanges`, `/exchanges/<id>/confirm|dispute|cancel`, `/api/balance/export`
 - AI assistant: `/api/ai/conversations`, `/messages`, `/api/ai/attachments/<id>`
 - Notifications & feedback: `/api/notifications`, `/api/notifications/preferences`, `/api/feedback`
-- Admin: `/api/admin/overview`, `/students`, `/skills`, `/sessions`, `/matches`, `/agreements`, `/feedback`, `/balance`, `/audit-logs`, `/ai-activity`, `/reports`, `/settings`, `/exports/<resource>`
+- Admin: `/api/admin/overview`, `/students`, `/skills`, `/sessions`, `/matches`, `/agreements`, `/feedback`, `/balance`, `/balance/disputes/<id>/resolve`, `/balance/adjust`, `/audit-logs`, `/ai-activity`, `/reports`, `/settings`, `/exports/<resource>`
 - Health: `/api/health`
+
+Session scheduling uses Google Meet links only (no WebRTC). Alembic baseline migration lives in `backend/migrations/versions/`.
 
 ## Tests & Verification
 
@@ -54,6 +56,8 @@ All endpoints live under `/api/` and return `{"ok": true, "data": ..., "message"
 cd backend
 .\.venv\Scripts\python.exe -m pytest -q
 ```
+
+Current suite: 40 passed.
 
 ## Deployment
 

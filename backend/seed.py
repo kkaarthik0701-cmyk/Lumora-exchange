@@ -69,12 +69,21 @@ def seed_platform_settings() -> None:
 
 
 def seed_admin() -> User:
+    from flask import current_app
+
     name = os.getenv("ADMIN_NAME", "Administrator").strip()
     email = normalize_email(os.getenv("ADMIN_EMAIL", "admin@lumora.demo"))
     password = os.getenv("ADMIN_PASSWORD", "ChangeMe123!")
 
     user = User.query.filter_by(email=email).first()
     if user is None:
+        if current_app.config.get("ENV") == "production" and (
+            password == "ChangeMe123!" or len(password) < 12
+        ):
+            raise RuntimeError(
+                "Refusing to create admin in production with a default or weak ADMIN_PASSWORD. "
+                "Set a strong ADMIN_PASSWORD (12+ characters) in environment variables."
+            )
         user = User(name=name, email=email, role="admin", status="active", is_verified=True)
         user.set_password(password)
         db.session.add(user)

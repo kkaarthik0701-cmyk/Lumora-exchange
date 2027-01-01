@@ -149,6 +149,12 @@ async function refreshAll() {
     state.agreementsData = results[keys.indexOf("agreements")] || {};
     state.sessionsData = results[keys.indexOf("sessions")] || {};
     state.feedbackStats = (results[keys.indexOf("feedback")] || {}).stats || {};
+    const studentsPayload = results[keys.indexOf("students")] || {};
+    state.studentsMeta = {
+        total: Number(studentsPayload.total),
+        active: Number(studentsPayload.active),
+        inactive: Number(studentsPayload.inactive)
+    };
 
     state.studentMap = new Map(state.students.map(student => [student.id, student.name]));
     state.partnershipStudents = new Map();
@@ -225,15 +231,18 @@ $("resetDemoButton").addEventListener("click", () => LumoraAPI.logout("index.htm
 
 function renderStudentStats() {
     const students = state.students;
-    const active = students.filter(s => s.status === "active").length;
-    const inactive = students.length - active;
+    const meta = state.studentsMeta || {};
+    const total = Number.isFinite(meta.total) ? meta.total : students.length;
+    const active = Number.isFinite(meta.active)
+        ? meta.active
+        : students.filter(s => s.status === "active").length;
+    const inactive = Number.isFinite(meta.inactive) ? meta.inactive : total - active;
 
-    $("totalStudents").textContent = students.length;
-    $("activeStudents").textContent = active;
-    $("studentTotalMini").textContent = students.length;
+    // Overview KPI cards (#totalStudents, #activeStudents) are owned by renderOverviewStats()
+    $("studentTotalMini").textContent = total;
     $("studentActiveMini").textContent = active;
     $("studentInactiveMini").textContent = inactive;
-    $("studentNavCount").textContent = students.length;
+    $("studentNavCount").textContent = total;
 }
 
 function renderRecentStudents() {
@@ -688,27 +697,77 @@ function renderBalance() {
     const stats = state.balance.stats || {};
     const search = $("balanceSearch").value.toLowerCase().trim();
     const type = $("balanceTypeFilter").value;
+    const statusTypes = ["pending", "completed", "disputed", "cancelled"];
+    const seenDisputeGroups = new Set();
 
     const filtered = transactions.filter(item => {
         const text = [item.studentName, item.description, item.skill]
             .join(" ").toLowerCase();
-        return text.includes(search) && (type === "all" || item.type === type);
+        const typeMatch = type === "all" ||
+            (statusTypes.includes(type) ? item.status === type : item.type === type);
+        return text.includes(search) && typeMatch;
     });
 
-    $("balanceTableBody").innerHTML = filtered.length ? filtered.map(item => `
+    $("balanceTableBody").innerHTML = filtered.length ? filtered.map(item => {
+        let disputeAction = "";
+        if (item.status === "disputed" && !seenDisputeGroups.has(item.exchangeId)) {
+            seenDisputeGroups.add(item.exchangeId);
+            disputeAction = `
+                <button type="button" class="secondary-button" data-resolve-dispute="${escapeHTML(item.exchangeId)}">Resolve</button>
+            `;
+        }
+        return `
         <tr>
             <td>${escapeHTML(item.studentName)}</td>
             <td>${escapeHTML(item.description || item.skill || "Credit transaction")}</td>
             <td>${statusBadge(item.type)}</td>
+            <td>${statusBadge(item.status || "completed")}</td>
             <td><strong>${item.type === "spent" ? "−" : "+"}${Number(item.credits) || 0}</strong></td>
             <td>${formatDate(item.createdAt)}</td>
+            <td>${disputeAction || "—"}</td>
         </tr>
-    `).join("") : emptyRow(5);
+    `;
+    }).join("") : emptyRow(7);
 
     $("balanceTransactions").textContent = stats.count ?? transactions.length;
     $("balanceEarned").textContent = stats.earned ?? 0;
     $("balanceSpent").textContent = stats.spent ?? 0;
+    $("balanceDisputed").textContent = stats.disputedGroups ?? seenDisputeGroups.size;
 }
+
+document.addEventListener("click", event => {
+    const button = event.target.closest("[data-resolve-dispute]");
+    if (!button) return;
+
+    const groupId = button.dataset.resolveDispute;
+    openModal("Resolve Credit Dispute", [
+        {
+            name: "action",
+            label: "Decision",
+            type: "select",
+            value: "cancel",
+            options: [
+                { value: "cancel", label: "Cancel exchange (no credits move)" },
+                { value: "complete", label: "Complete exchange (transfer credits)" }
+            ]
+        },
+        { name: "reason", label: "Reason (shared with both students)", type: "textarea", required: true }
+    ], async values => {
+        const reason = (values.reason || "").trim();
+        if (reason.length < 3) {
+            showToast("Please enter a brief reason (at least 3 characters).");
+            return false;
+        }
+        await LumoraAPI.post(
+            "/api/admin/balance/disputes/" + encodeURIComponent(groupId) + "/resolve",
+            { action: values.action, reason }
+        );
+        await refreshAll();
+        renderBalance();
+        showToast("Dispute resolved and both students notified.");
+        return true;
+    });
+});
 
 $("balanceSearch").addEventListener("input", renderBalance);
 $("balanceTypeFilter").addEventListener("change", renderBalance);

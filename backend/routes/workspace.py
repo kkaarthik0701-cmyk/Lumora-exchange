@@ -1,8 +1,9 @@
 """Learning Workspace routes scoped per partnership, with Google Meet scheduling."""
 
-from flask import Blueprint, current_app
+from flask import Blueprint, current_app, request
 
 from extensions import db
+from models.balance import CreditTransaction
 from models.base import utcnow
 from models.matching import Agreement, Partnership
 from models.workspace import (
@@ -33,6 +34,8 @@ def _get_authorized_partnership(partnership_id: str):
         return None, None, fail("Partnership not found.", status=404)
     if not partnership.involves(me.id):
         return None, None, fail("You do not have access to this workspace.", status=403)
+    if request.method not in {"GET", "HEAD", "OPTIONS"} and partnership.status != "active":
+        return None, None, fail("This partnership is not active, so its workspace is read-only.", status=403)
     return me, partnership, None
 
 
@@ -360,6 +363,18 @@ def delete_session(partnership_id: str, session_id: str):
     session_obj = LearningSession.query.filter_by(id=session_id, partnership_id=partnership_id).first()
     if session_obj is None:
         return fail("Session not found.", status=404)
+
+    linked_credits = CreditTransaction.query.filter(
+        CreditTransaction.session_id == session_id,
+        CreditTransaction.status.in_(["pending", "completed", "disputed"]),
+    ).first()
+    if linked_credits is not None:
+        return fail(
+            "This session is linked to credit ledger entries and cannot be deleted. "
+            "Cancel or complete the credit exchange, or mark the session cancelled instead.",
+            status=409,
+        )
+
     db.session.delete(session_obj)
     db.session.commit()
     return ok(message="Session deleted.")

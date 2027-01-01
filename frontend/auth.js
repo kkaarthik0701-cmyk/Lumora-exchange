@@ -52,10 +52,26 @@ function handleApiError(error) {
 
 function redirectAfterAuth() {
 
-    const next =
+    const rawNext =
         new URLSearchParams(window.location.search).get("next");
 
-    window.location.replace(next || "index.html");
+    let safeTarget = "index.html";
+
+    if (rawNext && !rawNext.startsWith("//")) {
+        try {
+            const parsed = new URL(rawNext, window.location.origin);
+            if (
+                parsed.origin === window.location.origin &&
+                (parsed.protocol === "http:" || parsed.protocol === "https:")
+            ) {
+                safeTarget = parsed.pathname + parsed.search + parsed.hash;
+            }
+        } catch (_err) {
+            safeTarget = "index.html";
+        }
+    }
+
+    window.location.replace(safeTarget);
 
 }
 

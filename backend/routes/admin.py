@@ -5,16 +5,16 @@ import secrets
 import uuid
 
 from flask import Blueprint, request
-from sqlalchemy import func
+from sqlalchemy import func, or_
 
 from extensions import db
 from models.admin import AdminAuditLog, Feedback, PlatformSetting
-from models.ai import AIActivityLog
+from models.ai import AIActivityLog, AIAttachment
 from models.balance import CreditTransaction
-from models.base import utcnow
+from models.base import isoformat_utc, utcnow
 from models.matching import Agreement, MatchRequest, Partnership
 from models.notifications import Notification
-from models.skills import Skill, UserSkill
+from models.skills import EvidenceFile, Skill, UserSkill
 from models.user import User, UserProfile
 from models.workspace import LearningSession
 from services.auth_helpers import (
@@ -27,9 +27,11 @@ from services.auth_helpers import (
     ok,
     slugify,
 )
+from services.credit_service import get_available_balance, lock_users_ordered
 from services.csv_service import build_csv_response
 from services.email_service import send_email
 from services.notification_service import create_notification
+from services.storage_service import delete_stored_file
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
@@ -250,9 +252,36 @@ def delete_student(user_id: str):
     if user is None:
         return fail("Student not found.", status=404)
     email = user.email
-    _audit("student.delete", "user", user.id, {"email": email})
-    db.session.delete(user)
-    db.session.commit()
+
+    # Collect physical storage keys before DB rows cascade away
+    stored_keys = [f.stored_key for f in EvidenceFile.query.filter_by(user_id=user.id).all()]
+    stored_keys += [a.stored_key for a in AIAttachment.query.filter_by(user_id=user.id).all()]
+
+    # Cancel any open pending/disputed credit groups involving this student on BOTH sides so
+    # surviving partners never get stuck with half-deleted, unconfirmable pending entries.
+    involved_open = CreditTransaction.query.filter(
+        or_(CreditTransaction.user_id == user.id, CreditTransaction.counterparty_id == user.id),
+        CreditTransaction.status.in_(["pending", "disputed"]),
+    ).all()
+    open_group_ids = {r.exchange_group_id for r in involved_open}
+    if open_group_ids:
+        db.session.query(CreditTransaction).filter(
+            CreditTransaction.exchange_group_id.in_(open_group_ids),
+            CreditTransaction.status.in_(["pending", "disputed"]),
+        ).update({"status": "cancelled"}, synchronize_session=False)
+        db.session.flush()
+
+    _audit("student.delete", "user", user.id, {"email": email, "cancelledCreditGroups": len(open_group_ids)})
+    try:
+        db.session.delete(user)
+        db.session.commit()
+    except Exception:  # noqa: BLE001
+        db.session.rollback()
+        return fail("Could not delete this student safely. No changes were saved.", status=500)
+
+    # Storage files are removed after DB commit succeeds
+    for key in stored_keys:
+        delete_stored_file(key)
     return ok(message="Student deleted.")
 
 
@@ -449,21 +478,147 @@ def broadcast_notification():
 
 
 # --- Balance & Adjustments ---
+def _disputed_group_summaries() -> list[dict]:
+    rows = (
+        CreditTransaction.query.filter_by(status="disputed")
+        .order_by(CreditTransaction.created_at.desc())
+        .all()
+    )
+    grouped: dict[str, list[CreditTransaction]] = {}
+    for r in rows:
+        grouped.setdefault(r.exchange_group_id, []).append(r)
+    summaries = []
+    for gid, group_rows in grouped.items():
+        first = group_rows[0]
+        summaries.append(
+            {
+                "exchangeId": gid,
+                "skill": first.skill_label,
+                "description": first.description,
+                "credits": first.credits,
+                "duration": first.duration_minutes,
+                "createdAt": isoformat_utc(first.created_at),
+                "participants": [
+                    {
+                        "userId": r.user_id,
+                        "name": r.user.name if r.user else "Deleted Student",
+                        "direction": r.direction,
+                    }
+                    for r in group_rows
+                ],
+            }
+        )
+    return summaries
+
+
 @admin_bp.get("/balance")
 @admin_required
 def admin_balance():
     tx_type = (request.args.get("type") or "all").strip().lower()
+    status_filter = (request.args.get("status") or "all").strip().lower()
     q = CreditTransaction.query
     if tx_type in {"earned", "spent", "bonus", "adjustment", "refund"}:
         q = q.filter_by(direction=tx_type)
+    elif tx_type in {"pending", "completed", "disputed", "cancelled"}:
+        q = q.filter_by(status=tx_type)
+    if status_filter in {"pending", "completed", "disputed", "cancelled"}:
+        q = q.filter_by(status=status_filter)
     rows = q.order_by(CreditTransaction.created_at.desc()).limit(300).all()
     total_earned = sum(r.credits for r in rows if r.status == "completed" and r.direction == "earned")
     total_spent = sum(r.credits for r in rows if r.status == "completed" and r.direction == "spent")
+    disputes = _disputed_group_summaries()
     return ok(
         {
             "transactions": [r.to_dict() for r in rows],
-            "stats": {"count": len(rows), "earned": total_earned, "spent": total_spent},
+            "disputes": disputes,
+            "stats": {
+                "count": len(rows),
+                "earned": total_earned,
+                "spent": total_spent,
+                "disputedGroups": len(disputes),
+            },
         }
+    )
+
+
+@admin_bp.post("/balance/disputes/<group_id>/resolve")
+@admin_required
+def resolve_balance_dispute(group_id: str):
+    admin = load_current_user()
+    data = get_json_body()
+    action = (data.get("action") or "").strip().lower()
+    reason = (data.get("reason") or "").strip()[:200]
+    if action not in {"complete", "cancel"}:
+        return fail("Resolution action must be 'complete' or 'cancel'.")
+    if not reason or len(reason) < 3:
+        return fail("Please provide a resolution reason (at least 3 characters).")
+
+    rows = CreditTransaction.query.filter_by(exchange_group_id=group_id).all()
+    if len(rows) != 2:
+        return fail("Exchange transaction group not found.", status=404)
+    if any(r.status != "disputed" for r in rows):
+        return fail(f"Exchange is not disputed (current status: {rows[0].status}).", status=409)
+
+    new_status = "completed" if action == "complete" else "cancelled"
+    if action == "complete":
+        user_ids = sorted({r.user_id for r in rows})
+        lock_users_ordered(user_ids[0], user_ids[1])
+        spent_row = next((r for r in rows if r.direction == "spent"), None)
+        if spent_row and get_available_balance(spent_row.user_id) < spent_row.credits:
+            return fail(
+                "Payer does not currently have enough unreserved credits to complete this exchange. "
+                "Cancel the exchange or adjust balances instead.",
+                status=409,
+            )
+
+    values: dict = {"status": new_status}
+    if action == "complete":
+        values["confirmed_by"] = admin.id
+        values["confirmed_at"] = utcnow()
+
+    updated = (
+        db.session.query(CreditTransaction)
+        .filter(
+            CreditTransaction.exchange_group_id == group_id,
+            CreditTransaction.status == "disputed",
+        )
+        .update(values, synchronize_session=False)
+    )
+    if updated != 2:
+        db.session.rollback()
+        return fail("Dispute was already resolved by another action.", status=409)
+
+    skill_label = rows[0].skill_label
+    credits = rows[0].credits
+    for uid in {r.user_id for r in rows}:
+        create_notification(
+            user_id=uid,
+            category="balance",
+            event_key=f"credit:{group_id}:resolved:{action}:{uid}",
+            title="Credit Dispute Resolved",
+            message=(
+                f"An administrator resolved the {skill_label} dispute ({credits} LC) by marking it "
+                f"{'completed' if action == 'complete' else 'cancelled'}. Reason: {reason}"
+            ),
+            actor_name="Lumora Admin",
+            action_url="balance.html",
+            action_label="View Wallet",
+        )
+    _audit(
+        "balance.dispute_resolve",
+        "credit_exchange",
+        group_id,
+        {"action": action, "reason": reason, "skill": skill_label, "credits": credits},
+    )
+    try:
+        db.session.commit()
+    except Exception:  # noqa: BLE001
+        db.session.rollback()
+        return fail("Could not save the dispute resolution. Please try again.", status=500)
+
+    return ok(
+        {"exchangeId": group_id, "status": new_status},
+        message=f"Dispute resolved: exchange marked {new_status}.",
     )
 
 
@@ -475,8 +630,11 @@ def adjust_balance():
     user_id = (data.get("userId") or "").strip()
     direction = (data.get("direction") or "adjustment").strip().lower()
     reason = (data.get("reason") or "").strip()[:200]
+    raw_credits = data.get("credits")
+    if isinstance(raw_credits, bool) or not isinstance(raw_credits, (int, str)):
+        return fail("Credits must be a positive integer.")
     try:
-        credits = int(data.get("credits"))
+        credits = int(str(raw_credits).strip())
     except (TypeError, ValueError):
         return fail("Credits must be a positive integer.")
 
@@ -487,7 +645,7 @@ def adjust_balance():
         return fail("User not found.", status=404)
 
     tx = CreditTransaction(
-        exchange_group_id=f"ADJ-{uuid.uuid4()}",
+        exchange_group_id=f"ADJ-{uuid.uuid4().hex}",
         user_id=target.id,
         counterparty_id=admin.id,
         direction=direction,
@@ -500,6 +658,16 @@ def adjust_balance():
         confirmed_at=utcnow(),
     )
     db.session.add(tx)
+    create_notification(
+        user_id=target.id,
+        category="balance",
+        event_key=f"credit:adj:{tx.exchange_group_id}:{target.id}",
+        title="Credit Adjustment Added",
+        message=f"An administrator added {credits} LC ({direction}) to your account. Reason: {reason}",
+        actor_name="Lumora Admin",
+        action_url="balance.html",
+        action_label="View Wallet",
+    )
     _audit("balance.adjust", "user", target.id, {"credits": credits, "direction": direction, "reason": reason})
     db.session.commit()
     return ok({"transaction": tx.to_dict()}, status=201)
@@ -577,26 +745,65 @@ def get_settings():
     return ok({"admin": admin.to_summary_dict(), "settings": rows})
 
 
+_ALLOWED_PLATFORM_SETTINGS = {
+    "showWelcome": "bool",
+    "compactTables": "bool",
+    "creditsPer30Min": (1, 50),
+    "starterCredits": (0, 1000),
+}
+
+
+def _validate_platform_setting(key: str, value) -> str | None:
+    rule = _ALLOWED_PLATFORM_SETTINGS[key]
+    if rule == "bool":
+        if not isinstance(value, bool):
+            return f"Setting '{key}' must be true or false."
+        return None
+    min_v, max_v = rule
+    if isinstance(value, bool) or not isinstance(value, int):
+        return f"Setting '{key}' must be a whole number."
+    if not (min_v <= value <= max_v):
+        return f"Setting '{key}' must be between {min_v} and {max_v}."
+    return None
+
+
 @admin_bp.put("/settings")
 @admin_required
 def update_settings():
     admin = load_current_user()
     data = get_json_body()
+
+    # Validate everything before mutating anything (no partial saves on invalid input)
+    new_name = None
     if "adminName" in data:
-        name = (data.get("adminName") or "").strip()
-        if len(name) >= 2:
-            admin.name = name[:120]
-    if "settings" in data and isinstance(data["settings"], dict):
+        new_name = (data.get("adminName") or "").strip()
+        if len(new_name) < 2:
+            return fail("Administrator display name must be at least 2 characters.")
+
+    clean_settings = {}
+    if "settings" in data:
+        if not isinstance(data["settings"], dict):
+            return fail("Settings must be a JSON object.")
         for key, value in data["settings"].items():
-            clean_key = str(key)[:80]
-            setting = db.session.get(PlatformSetting, clean_key)
-            if setting is None:
-                setting = PlatformSetting(key=clean_key, value_json=value, updated_by=admin.id)
-                db.session.add(setting)
-            else:
-                setting.value_json = value
-                setting.updated_by = admin.id
-    _audit("settings.update", "settings", "platform", {"keys": list((data.get("settings") or {}).keys())})
+            clean_key = str(key)
+            if clean_key not in _ALLOWED_PLATFORM_SETTINGS:
+                return fail(f"Unknown platform setting '{clean_key}'.", status=400)
+            err = _validate_platform_setting(clean_key, value)
+            if err:
+                return fail(err, status=400)
+            clean_settings[clean_key] = value
+
+    if new_name is not None:
+        admin.name = new_name[:120]
+    for clean_key, value in clean_settings.items():
+        setting = db.session.get(PlatformSetting, clean_key)
+        if setting is None:
+            setting = PlatformSetting(key=clean_key, value_json=value, updated_by=admin.id)
+            db.session.add(setting)
+        else:
+            setting.value_json = value
+            setting.updated_by = admin.id
+    _audit("settings.update", "settings", "platform", {"keys": sorted(clean_settings.keys())})
     db.session.commit()
     return ok(message="Settings saved.")
 

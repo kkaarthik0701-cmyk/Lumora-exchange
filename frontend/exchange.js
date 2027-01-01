@@ -212,6 +212,8 @@ async function loadPartnerships() {
         setFormsDisabled(true);
 
         getElement("partnerName").textContent = "No partnership yet";
+        getElement("activeAccount").textContent =
+            "Signed in as " + (currentUser?.name || "Student");
         getElement("partnerInitial").textContent = "L";
         getElement("partnerSummary").textContent =
             "Accept a reciprocal exchange request on Find Matches to unlock this workspace.";
@@ -476,6 +478,7 @@ getElement("sessionForm").addEventListener("submit", async event => {
     const date = getElement("sessionDate").value;
     const time = getElement("sessionTime").value;
     const meetLink = getElement("meetLink").value.trim();
+    const durationMinutes = Number(getElement("sessionDuration")?.value || 60);
 
     if (!topic || !date || !time) return;
 
@@ -491,7 +494,7 @@ getElement("sessionForm").addEventListener("submit", async event => {
             time,
             timezone: browserTimezone,
             meetLink,
-            durationMinutes: 60
+            durationMinutes
         });
 
         getElement("sessionForm").reset();

@@ -161,8 +161,17 @@
             <div id="messageList" class="message-list" aria-live="polite" hidden></div>
 
             <div id="typingIndicator" class="typing-indicator" hidden>
-                <span></span><span></span><span></span>
-                <small>Lumora is thinking...</small>
+                <span class="loading-spinner" aria-hidden="true"></span>
+                <small id="typingStatusText">Lumora is thinking...</small>
+                <button type="button" id="cancelRequestBtn" class="cancel-request-btn">Cancel</button>
+            </div>
+
+            <div id="aiErrorBanner" class="ai-error-banner" role="alert" hidden>
+                <span id="aiErrorText"></span>
+                <div class="ai-error-actions">
+                    <button type="button" id="retryMessageBtn" class="ai-error-retry" hidden>Retry</button>
+                    <button type="button" id="dismissErrorBtn" class="ai-error-dismiss" aria-label="Dismiss error">×</button>
+                </div>
             </div>
 
             <div class="chat-input-area">
@@ -186,12 +195,17 @@
 
             <button type="button" id="chooseFilesBtn">
                 <span>📄</span>
-                <span>Upload documents</span>
+                <span>Upload PDF, Word, PPTX, Excel, or code</span>
             </button>
 
             <button type="button" id="chooseImagesBtn">
                 <span>🖼️</span>
                 <span>Upload pictures</span>
+            </button>
+
+            <button type="button" id="chooseAudioBtn">
+                <span>🎵</span>
+                <span>Upload voice / audio file</span>
             </button>
 
             <button type="button" id="voiceRecordBtn">
@@ -207,14 +221,21 @@
     <input
         type="file"
         id="fileInput"
-        accept=".pdf,.doc,.docx,.txt,.ppt,.pptx,.csv,.xls,.xlsx"
+        accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.md,.markdown,.rtf,.json,.xml,.html,.htm,.css,.py,.js,.mjs,.ts,.tsx,.jsx,.java,.c,.h,.cpp,.hpp,.cs,.go,.rs,.sql,.sh,.yaml,.yml,.toml,.ini,.log,.mp3,.wav,.m4a,.ogg,.webm"
         multiple
         hidden>
 
     <input
         type="file"
         id="imageInput"
-        accept="image/png,image/jpeg,image/webp,image/gif"
+        accept="image/png,image/jpeg,image/webp,image/gif,image/bmp"
+        multiple
+        hidden>
+
+    <input
+        type="file"
+        id="audioInput"
+        accept="audio/webm,audio/ogg,audio/mp4,audio/mpeg,audio/wav,.mp3,.wav,.m4a,.ogg,.webm"
         multiple
         hidden>
 
@@ -224,8 +245,23 @@
         placeholder="Ask Lumora anything..."
         rows="1"
         maxlength="2000"
-        aria-label="Type your question">
-    </textarea>
+        aria-label="Type your question"></textarea>
+
+    <!-- INLINE MIC DICTATION BUTTON -->
+    <button
+        type="button"
+        id="dictateBtn"
+        class="dictate-btn"
+        aria-label="Dictate message by voice"
+        aria-pressed="false"
+        title="Dictate with your microphone">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+            <path d="M5 10v2a7 7 0 0 0 14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+            <line x1="8" y1="22" x2="16" y2="22"></line>
+        </svg>
+    </button>
 
     <!-- SEND BUTTON -->
     <button

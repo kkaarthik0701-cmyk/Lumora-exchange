@@ -89,7 +89,8 @@ function handleApiError(error) {
 }
 
 function calculateCredits(duration) {
-    return (Number(duration) / 30) * 2;
+    const rate = Number(summary?.creditsPer30Min) || 2;
+    return Math.floor(Number(duration) / 30) * rate;
 }
 
 
@@ -297,9 +298,28 @@ $("exchangeType").addEventListener("change", updateCreditPreview);
    06. RECORD COMPLETED EXCHANGE
 ========================================================= */
 
+let isSubmittingExchange = false;
+let exchangeIdempotencyKey = null;
+
+function generateExchangeKey() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID().replace(/-/g, "");
+    }
+    return "idem" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+}
+
+exchangeIdempotencyKey = generateExchangeKey();
+$("exchangeForm").addEventListener("input", () => {
+    exchangeIdempotencyKey = generateExchangeKey();
+});
+$("exchangeForm").addEventListener("change", () => {
+    exchangeIdempotencyKey = generateExchangeKey();
+});
+
 $("exchangeForm").addEventListener("submit", async event => {
 
     event.preventDefault();
+    if (isSubmittingExchange) return;
 
     const formData = {
         partnerId: $("partnerSelect").value,
@@ -309,10 +329,18 @@ $("exchangeForm").addEventListener("submit", async event => {
         completionConfirmed: $("completionConfirm").checked
     };
 
+    const submitButton = $("exchangeForm").querySelector('button[type="submit"]');
+    isSubmittingExchange = true;
+    if (submitButton) submitButton.disabled = true;
+    const attemptKey = exchangeIdempotencyKey;
+
     try {
 
-        const data = await LumoraAPI.post("/api/balance/exchanges", formData);
+        const data = await LumoraAPI.post("/api/balance/exchanges", formData, {
+            headers: { "Idempotency-Key": attemptKey }
+        });
 
+        exchangeIdempotencyKey = generateExchangeKey();
         $("exchangeForm").reset();
         $("sessionDuration").value = "30";
         $("exchangeType").value = "teaching";
@@ -328,6 +356,11 @@ $("exchangeForm").addEventListener("submit", async event => {
 
     } catch (error) {
         handleApiError(error);
+    } finally {
+        isSubmittingExchange = false;
+        if (submitButton) {
+            submitButton.disabled = $("partnerSelect").disabled;
+        }
     }
 
 });
@@ -364,9 +397,10 @@ function renderTransactionHistory() {
 
         const canReview = transaction.status === "pending" &&
             transaction.initiatedBy !== currentUser?.id;
+        const canCancel = transaction.status === "pending" &&
+            transaction.initiatedBy === currentUser?.id;
 
         const reviewActions = canReview ? `
-            <div class="item-actions" style="justify-content:flex-end">
                 <button type="button"
                         style="border:none;background:none;color:var(--green);font-size:10px;font-weight:800;cursor:pointer"
                         data-balance-action="confirm"
@@ -379,6 +413,21 @@ function renderTransactionHistory() {
                         data-exchange="${escapeHTML(transaction.exchangeId)}">
                     Dispute
                 </button>
+        ` : "";
+
+        const cancelAction = canCancel ? `
+                <button type="button"
+                        style="border:none;background:none;color:var(--red);font-size:10px;font-weight:800;cursor:pointer"
+                        data-balance-action="cancel"
+                        data-exchange="${escapeHTML(transaction.exchangeId)}">
+                    Cancel
+                </button>
+        ` : "";
+
+        const actionsBlock = (canReview || canCancel) ? `
+            <div class="item-actions" style="justify-content:flex-end;gap:8px;flex-wrap:wrap">
+                ${reviewActions}
+                ${cancelAction}
             </div>
         ` : "";
 
@@ -419,7 +468,7 @@ function renderTransactionHistory() {
                     <span class="completed-pill">
                         ${escapeHTML(transaction.status.toUpperCase())}
                     </span>
-                    ${reviewActions}
+                    ${actionsBlock}
                 </td>
 
             </tr>
@@ -459,6 +508,12 @@ document.addEventListener("click", async event => {
                 {}
             );
             showToast("Exchange marked as disputed.");
+        } else if (action === "cancel") {
+            await LumoraAPI.post(
+                "/api/balance/exchanges/" + encodeURIComponent(exchangeId) + "/cancel",
+                {}
+            );
+            showToast("Pending exchange cancelled. Reserved credits were released.");
         }
 
         await loadBalanceData();

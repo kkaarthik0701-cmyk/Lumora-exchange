@@ -549,39 +549,39 @@ a {
     font-size: 9px;
 }
 
-/* TYPING */
+/* TYPING / LOADING */
 
 .typing-indicator {
     display: flex;
     align-items: center;
-    gap: 5px;
-    padding: 0 25px 15px 67px;
+    gap: 10px;
+    margin: 0 25px 14px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: rgba(52, 120, 212, 0.06);
+    border: 1px solid rgba(52, 120, 212, 0.14);
 }
 
-.typing-indicator span {
-    width: 7px;
-    height: 7px;
-    background: var(--blue);
+.typing-indicator .loading-spinner {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    border: 2px solid rgba(52, 120, 212, 0.22);
+    border-top-color: var(--blue);
     border-radius: 50%;
-    animation: typing 0.8s infinite alternate;
-}
-
-.typing-indicator span:nth-child(2) {
-    animation-delay: 0.2s;
-}
-
-.typing-indicator span:nth-child(3) {
-    animation-delay: 0.4s;
+    animation: lumoraSpin 0.85s linear infinite;
 }
 
 .typing-indicator small {
-    margin-left: 7px;
-    font-size: 10px;
-    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--charcoal);
 }
 
-@keyframes typing {
-    to { opacity: 0.25; transform: translateY(-4px); }
+@keyframes lumoraSpin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* INPUT */
@@ -984,4 +984,150 @@ footer strong {
         width: 38px;
         height: 38px;
     }
+}
+
+
+/* ERROR BANNER, CANCEL BUTTON & MARKDOWN FORMATTING */
+
+.cancel-request-btn {
+    margin-left: auto;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--charcoal);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.cancel-request-btn:hover {
+    background: #FFF0EE;
+    color: var(--red);
+}
+
+.ai-error-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 20px 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #FFF0EE;
+    border: 1px solid rgba(230, 75, 60, 0.35);
+    color: var(--charcoal);
+    font-size: 12px;
+}
+
+.ai-error-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.ai-error-retry {
+    border: 0;
+    border-radius: 8px;
+    padding: 5px 10px;
+    background: var(--blue);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ai-error-dismiss {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 16px;
+    font-weight: 700;
+    padding: 2px 6px;
+}
+
+.message-content h3,
+.message-content h4 {
+    margin: 8px 0 4px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.message-content ul,
+.message-content ol {
+    margin: 6px 0 6px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.message-content code.inline-code {
+    background: rgba(37, 43, 54, 0.08);
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+}
+
+.code-block-wrap {
+    margin: 8px 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #1E2430;
+    color: #F3F0E7;
+}
+
+.code-block-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    background: rgba(255, 255, 255, 0.07);
+    font-size: 11px;
+    color: #C7CDD8;
+}
+
+.code-copy-btn {
+    border: 0;
+    border-radius: 6px;
+    padding: 2px 8px;
+    background: rgba(255, 255, 255, 0.14);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.code-block-wrap pre {
+    margin: 0;
+    padding: 10px 12px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* INLINE MIC DICTATION BUTTON */
+
+.dictate-btn {
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 12px;
+    background: #EDF2FA;
+    color: var(--charcoal);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: 0.2s;
+}
+
+.dictate-btn:hover {
+    background: #DCE7F9;
+    color: var(--blue);
+}
+
+.dictate-btn.dictating {
+    background: #FFF0EE;
+    color: var(--red);
+    box-shadow: 0 0 0 3px rgba(230, 75, 60, 0.18);
+    animation: recordingPulse 1s infinite;
 }

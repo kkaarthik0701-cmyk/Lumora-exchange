@@ -56,9 +56,11 @@ window.LumoraAPI = (function () {
                 method,
                 headers,
                 body,
-                credentials: "include"
+                credentials: "include",
+                signal: options.signal
             });
-        } catch (_err) {
+        } catch (err) {
+            if (err && err.name === "AbortError") throw err;
             throw new ApiError("Cannot reach the Lumora server. Please check your connection.", 0);
         }
 
@@ -121,7 +123,7 @@ window.LumoraAPI = (function () {
         async requireAuth(options = {}) {
             const user = await this.getCurrentUser(options.forceRefresh);
             if (!user || (options.admin && user.role !== "admin")) {
-                const target = options.redirect || (options.admin ? "auth.html?mode=login" : "auth.html?mode=login");
+                const target = options.redirect || "auth.html?mode=login";
                 window.location.replace(target);
                 return null;
             }

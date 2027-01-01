@@ -12,7 +12,9 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="admin.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script src="vendor/chart.umd.js"
+            integrity="sha384-sitkSLEO56SJYRloHWybrHos3JVvByQSlOZYJ1HiExytjxUlVOernDbpQcOgwtW8"
+            crossorigin="anonymous"></script>
     <script src="api.js"></script>
 </head>
 <body>
@@ -339,8 +341,9 @@
                     <article class="mini-stat"><span>Total Transactions</span><strong id="balanceTransactions">0</strong></article>
                     <article class="mini-stat"><span>Credits Earned</span><strong id="balanceEarned">0</strong></article>
                     <article class="mini-stat"><span>Credits Spent</span><strong id="balanceSpent">0</strong></article>
+                    <article class="mini-stat"><span>Disputed Exchanges</span><strong id="balanceDisputed">0</strong></article>
                 </div>
-                <div class="panel"><div class="toolbar"><input type="search" id="balanceSearch" placeholder="Search student or transaction..."><select id="balanceTypeFilter"><option value="all">All transactions</option><option value="earned">Earned</option><option value="spent">Spent</option><option value="bonus">Bonus</option><option value="adjustment">Adjustment</option><option value="refund">Refund</option></select></div><div class="table-responsive"><table><thead><tr><th>STUDENT</th><th>DESCRIPTION</th><th>TYPE</th><th>CREDITS</th><th>DATE</th></tr></thead><tbody id="balanceTableBody"></tbody></table></div><p class="info-note">Credit transactions are recorded by the secure backend double-entry ledger.</p></div>
+                <div class="panel"><div class="toolbar"><input type="search" id="balanceSearch" placeholder="Search student or transaction..."><select id="balanceTypeFilter"><option value="all">All transactions</option><option value="earned">Earned</option><option value="spent">Spent</option><option value="bonus">Bonus</option><option value="adjustment">Adjustment</option><option value="refund">Refund</option><option value="pending">Pending</option><option value="disputed">Disputed</option><option value="completed">Completed</option></select></div><div class="table-responsive"><table><thead><tr><th>STUDENT</th><th>DESCRIPTION</th><th>TYPE</th><th>STATUS</th><th>CREDITS</th><th>DATE</th><th>ACTIONS</th></tr></thead><tbody id="balanceTableBody"></tbody></table></div><p class="info-note">Credit transactions are recorded by the secure backend double-entry ledger. Disputed exchanges can be resolved below.</p></div>
             </section>
 
             <!-- REPORTS -->

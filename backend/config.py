@@ -41,6 +41,10 @@ class BaseConfig:
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = False  # True in ProductionConfig
     PERMANENT_SESSION_LIFETIME = timedelta(days=30)
+    SESSION_TOKEN_HOURS = int(os.getenv("SESSION_TOKEN_HOURS", "24"))
+
+    # Automatic table creation via db.create_all() (disable in production to use Alembic)
+    AUTO_CREATE_SCHEMA = _as_bool(os.getenv("AUTO_CREATE_SCHEMA"), default=True)
 
     # CSRF protection (double-submit cookie + header check on state-changing API calls)
     CSRF_COOKIE_NAME = "lumora_csrf"
@@ -86,10 +90,16 @@ class BaseConfig:
     # AI Doubt Assistant settings
     AI_PROVIDER = os.getenv("AI_PROVIDER", "demo").lower()
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
     OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
     AI_DAILY_MESSAGE_LIMIT = int(os.getenv("AI_DAILY_MESSAGE_LIMIT", "50"))
+    AI_MAX_PDF_PAGES = int(os.getenv("AI_MAX_PDF_PAGES", "200"))
+    AI_MAX_SCANNED_PDF_BYTES = int(os.getenv("AI_MAX_SCANNED_PDF_BYTES", str(10 * 1024 * 1024)))
+    AI_MAX_ATTACHMENT_TEXT_CHARS = int(os.getenv("AI_MAX_ATTACHMENT_TEXT_CHARS", "30000"))
+    AI_MAX_ARCHIVE_UNCOMPRESSED_BYTES = int(os.getenv("AI_MAX_ARCHIVE_UNCOMPRESSED_BYTES", str(30 * 1024 * 1024)))
+    AI_MAX_IMAGE_PIXELS = int(os.getenv("AI_MAX_IMAGE_PIXELS", str(36_000_000)))
+    AI_REQUEST_TIMEOUT = int(os.getenv("AI_REQUEST_TIMEOUT", "45"))
 
     # Credit economy defaults
     CREDITS_PER_30_MINUTES = int(os.getenv("CREDITS_PER_30_MINUTES", "2"))
@@ -108,11 +118,13 @@ class BaseConfig:
 
 
 class DevelopmentConfig(BaseConfig):
+    ENV = "development"
     DEBUG = True
     SESSION_COOKIE_SECURE = False
 
 
 class TestingConfig(BaseConfig):
+    ENV = "testing"
     TESTING = True
     DEBUG = False
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
@@ -125,9 +137,11 @@ class TestingConfig(BaseConfig):
 
 
 class ProductionConfig(BaseConfig):
+    ENV = "production"
     DEBUG = False
     SESSION_COOKIE_SECURE = True
     SESSION_COOKIE_SAMESITE = "Lax"
+    AUTO_CREATE_SCHEMA = _as_bool(os.getenv("AUTO_CREATE_SCHEMA"), default=False)
 
     @classmethod
     def validate(cls) -> None:
@@ -138,12 +152,20 @@ class ProductionConfig(BaseConfig):
             raise RuntimeError(
                 "SECRET_KEY must be set to a random string of at least 32 characters in production."
             )
+        if "*" in cls.CORS_ORIGINS:
+            raise RuntimeError("CORS_ORIGINS must list explicit origins in production, never '*'.")
         if cls.STORAGE_PROVIDER == "local":
             logger.warning("SECURITY: STORAGE_PROVIDER=local uses ephemeral disk in cloud hosting. Switch to s3/R2 for production.")
         if cls.EMAIL_PROVIDER == "console":
             logger.warning("SECURITY: EMAIL_PROVIDER=console logs OTP/reset links to stdout. Switch to resend/smtp for production.")
         if cls.RATELIMIT_STORAGE_URI.startswith("memory://"):
-            logger.warning("OPS: RATELIMIT_STORAGE_URI=memory:// is per-worker only. Use Redis for multi-worker production.")
+            logger.warning("OPS: RATELIMIT_STORAGE_URI=memory:// is per-worker only. Use Redis or 1 worker for production.")
+        if cls.AI_PROVIDER == "demo":
+            logger.warning("OPS: AI_PROVIDER=demo is running built-in demo replies, not a live AI model.")
+        elif cls.AI_PROVIDER == "gemini" and not cls.GEMINI_API_KEY:
+            logger.warning("SECURITY: AI_PROVIDER=gemini but GEMINI_API_KEY is empty; AI requests will fail cleanly.")
+        elif cls.AI_PROVIDER == "openai" and not cls.OPENAI_API_KEY:
+            logger.warning("SECURITY: AI_PROVIDER=openai but OPENAI_API_KEY is empty; AI requests will fail cleanly.")
 
 
 CONFIG_MAP = {

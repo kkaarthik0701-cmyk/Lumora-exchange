@@ -3,13 +3,14 @@
 from datetime import timedelta
 import secrets
 
-from flask import Blueprint, current_app, session
+from flask import Blueprint, current_app, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from extensions import db, limiter
 from models.base import utcnow
 from models.user import AuthToken, User, UserProfile
 from services.auth_helpers import (
+    create_session_token,
     fail,
     get_json_body,
     is_valid_email,
@@ -17,6 +18,8 @@ from services.auth_helpers import (
     login_required,
     normalize_email,
     ok,
+    revoke_session_token,
+    revoke_user_sessions,
     validate_password,
 )
 from services.credit_service import grant_starter_credits
@@ -28,10 +31,26 @@ auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
 def _issue_session(user: User, remember_me: bool = False) -> None:
     session.clear()
+    now = utcnow()
+    if remember_me:
+        lifetime = current_app.config.get("PERMANENT_SESSION_LIFETIME") or timedelta(days=30)
+    else:
+        lifetime = timedelta(hours=int(current_app.config.get("SESSION_TOKEN_HOURS", 24)))
+    raw_sid = create_session_token(user.id, now + lifetime)
     session["user_id"] = user.id
     session["role"] = user.role
+    session["sid"] = raw_sid
     session.permanent = bool(remember_me)
-    user.last_login_at = utcnow()
+    user.last_login_at = now
+    request.environ["lumora.csrf_rotate"] = True
+
+    # Opportunistically clean up this user's expired session token rows (keeps table compact)
+    cutoff = now - timedelta(days=1)
+    AuthToken.query.filter(
+        AuthToken.user_id == user.id,
+        AuthToken.purpose == "session",
+        AuthToken.expires_at < cutoff,
+    ).delete(synchronize_session=False)
 
 
 @auth_bp.post("/signup")
@@ -78,7 +97,7 @@ def signup():
         action_label="Complete Profile",
         respect_preferences=False,
     )
-    _issue_session(user, remember_me=True)
+    _issue_session(user, remember_me=bool(data.get("rememberMe", False)))
     db.session.commit()
 
     return ok({"user": user.to_summary_dict()}, status=201, message="Account created successfully.")
@@ -110,7 +129,10 @@ def login():
 
 @auth_bp.post("/logout")
 def logout():
+    revoke_session_token(session.get("sid"))
     session.clear()
+    request.environ["lumora.csrf_rotate"] = True
+    db.session.commit()
     return ok(message="Logged out successfully.")
 
 
@@ -197,7 +219,15 @@ def reset_password():
         return fail("Invalid or expired reset link.", status=400)
 
     user.set_password(new_password)
-    matched.consumed_at = now
+    # Consume ALL outstanding reset/OTP tokens and revoke every active session for this account
+    AuthToken.query.filter(
+        AuthToken.user_id == user.id,
+        AuthToken.purpose.in_(["password_reset", "otp_login", "otp_signup"]),
+        AuthToken.consumed_at.is_(None),
+    ).update({"consumed_at": now}, synchronize_session=False)
+    revoke_user_sessions(user.id)
+    session.clear()
+    request.environ["lumora.csrf_rotate"] = True
     db.session.commit()
     return ok(message="Password updated successfully. You can now log in.")
 
@@ -270,6 +300,10 @@ def verify_otp():
     user = User.query.filter_by(email=email).first()
     if user is None:
         return fail("Invalid or expired OTP code.", status=400)
+    if user.status in {"banned", "suspended"}:
+        return fail(f"Your account is currently {user.status}.", status=403)
+    if user.status == "inactive":
+        return fail("Your account is inactive. Please contact an administrator.", status=403)
 
     now = utcnow()
     token = (
@@ -291,13 +325,14 @@ def verify_otp():
 
     token.consumed_at = now
     user.is_verified = True
-    _issue_session(user, remember_me=True)
+    _issue_session(user, remember_me=bool(data.get("rememberMe", True)))
     db.session.commit()
     return ok({"user": user.to_summary_dict()}, message="Verification successful.")
 
 
 @auth_bp.post("/change-password")
 @login_required
+@limiter.limit("10 per minute")
 def change_password():
     user = load_current_user()
     data = get_json_body()
@@ -311,5 +346,7 @@ def change_password():
         return fail(pw_errors[0], details={"passwordErrors": pw_errors})
 
     user.set_password(new_pw)
+    # Revoke every other session/device; keep the current session active
+    revoke_user_sessions(user.id, except_sid=session.get("sid"))
     db.session.commit()
     return ok(message="Password changed successfully.")

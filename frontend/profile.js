@@ -147,8 +147,12 @@ async function loadProfile() {
 }
 
 
+let isSavingProfile = false;
+
 async function saveProfileToServer() {
 
+    if (isSavingProfile) return false;
+    isSavingProfile = true;
     collectFormData();
 
     try {
@@ -178,6 +182,10 @@ async function saveProfileToServer() {
         showApiError(error);
 
         return false;
+
+    } finally {
+
+        isSavingProfile = false;
 
     }
 
@@ -967,6 +975,14 @@ $("saveProfile").addEventListener("click", async () => {
 
 });
 
+$("profileForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    await saveProfileToServer();
+
+});
+
 
 /* ========================================
    SKILL BUTTONS
@@ -1146,5 +1162,10 @@ $("feedbackForm").addEventListener("submit", async event => {
 /* ========================================
    INITIALIZATION
 ======================================== */
+
+const logoutButton = document.getElementById("logoutBtn");
+if (logoutButton) {
+    logoutButton.addEventListener("click", () => LumoraAPI.logout("index.html"));
+}
 
 loadProfile();

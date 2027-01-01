@@ -1,5 +1,7 @@
 """Exchange Balance routes: wallet summary, dual-party credit exchanges, safe CSV export."""
 
+import re
+
 from flask import Blueprint, request
 from sqlalchemy import or_
 
@@ -7,12 +9,22 @@ from extensions import db
 from models.balance import CreditTransaction
 from models.matching import Partnership
 from models.user import User
+from models.workspace import LearningSession
 from services.auth_helpers import fail, get_json_body, load_current_user, login_required, ok
-from services.credit_service import confirm_exchange, get_wallet_summary, initiate_exchange
+from services.credit_service import (
+    cancel_pending_exchange as _cancel_group,
+    confirm_exchange,
+    dispute_pending_exchange as _dispute_group,
+    get_wallet_summary,
+    initiate_exchange,
+    make_idempotent_group_id,
+)
 from services.csv_service import build_csv_response
 from services.notification_service import create_notification
 
 balance_bp = Blueprint("balance", __name__, url_prefix="/api/balance")
+
+_IDEMPOTENCY_KEY_RE = re.compile(r"^[A-Za-z0-9_-]{8,128}$")
 
 
 def _filtered_transactions(user_id: str):
@@ -23,6 +35,8 @@ def _filtered_transactions(user_id: str):
     q = CreditTransaction.query.filter_by(user_id=user_id)
     if tx_filter in {"earned", "spent", "bonus", "adjustment", "refund"}:
         q = q.filter(CreditTransaction.direction == tx_filter)
+    elif tx_filter in {"pending", "completed", "disputed", "cancelled"}:
+        q = q.filter(CreditTransaction.status == tx_filter)
 
     rows = q.all()
     if search:
@@ -109,6 +123,54 @@ def create_exchange():
     if partnership is None:
         return fail("You can only exchange credits with an established learning partner.", status=403)
 
+    # Optional Idempotency-Key header: deterministic group ID makes retries/double-clicks safe
+    raw_key = (request.headers.get("Idempotency-Key") or "").strip()
+    idem_group_id = None
+    if raw_key:
+        if not _IDEMPOTENCY_KEY_RE.match(raw_key):
+            return fail("Idempotency-Key must be 8–128 letters, digits, hyphens, or underscores.", status=400)
+        idem_group_id = make_idempotent_group_id(me.id, raw_key)
+        prior = CreditTransaction.query.filter_by(exchange_group_id=idem_group_id).first()
+        if prior is not None:
+            if prior.initiated_by != me.id:
+                return fail("Idempotency-Key conflict for another account.", status=409)
+            return ok(
+                {
+                    "exchangeId": prior.exchange_group_id,
+                    "status": prior.status,
+                    "partnerName": prior.counterparty.name if prior.counterparty else "",
+                },
+                status=200,
+                message="Exchange was already recorded.",
+            )
+
+    if session_id:
+        linked_session = db.session.get(LearningSession, session_id)
+        if linked_session is None or linked_session.partnership_id != partnership.id:
+            return fail("The selected learning session does not belong to this partnership.")
+        if linked_session.status == "cancelled":
+            return fail("Cannot log credits against a cancelled session.")
+        prior_session_tx = (
+            CreditTransaction.query.filter(
+                CreditTransaction.session_id == session_id,
+                CreditTransaction.status != "cancelled",
+            )
+            .order_by(CreditTransaction.created_at.asc())
+            .first()
+        )
+        if prior_session_tx is not None:
+            if prior_session_tx.initiated_by != me.id:
+                return fail("An exchange is already linked to this session.", status=409)
+            return ok(
+                {
+                    "exchangeId": prior_session_tx.exchange_group_id,
+                    "status": prior_session_tx.status,
+                    "partnerName": prior_session_tx.counterparty.name if prior_session_tx.counterparty else "",
+                },
+                status=200,
+                message="This session already has a logged exchange.",
+            )
+
     group_id, err = initiate_exchange(
         initiator_id=me.id,
         partner_id=partner_id,
@@ -117,9 +179,11 @@ def create_exchange():
         skill=skill,
         duration_minutes=duration_minutes,
         session_id=session_id,
+        group_id=idem_group_id,
     )
     if err:
-        return fail(err, status=400)
+        code = 409 if "already linked" in err.lower() or "idempotency-key" in err.lower() else 400
+        return fail(err, status=code)
 
     partner = db.session.get(User, partner_id)
     create_notification(
@@ -132,7 +196,24 @@ def create_exchange():
         action_url="balance.html",
         action_label="Review Credits",
     )
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:  # noqa: BLE001
+        db.session.rollback()
+        # Concurrent retry with same idempotency key already committed: return existing cleanly
+        if idem_group_id:
+            existing = CreditTransaction.query.filter_by(exchange_group_id=idem_group_id).first()
+            if existing is not None and existing.initiated_by == me.id:
+                return ok(
+                    {
+                        "exchangeId": group_id,
+                        "status": existing.status,
+                        "partnerName": partner.name if partner else "",
+                    },
+                    status=200,
+                    message="Exchange was already recorded.",
+                )
+        return fail("Could not record the exchange. Please try again.", status=500)
     return ok(
         {
             "exchangeId": group_id,
@@ -172,30 +253,51 @@ def confirm_pending_exchange(group_id: str):
 @login_required
 def dispute_pending_exchange(group_id: str):
     me = load_current_user()
-    rows = CreditTransaction.query.filter_by(exchange_group_id=group_id).all()
-    if len(rows) != 2:
-        return fail("Exchange transaction not found.", status=404)
-    if me.id not in {r.user_id for r in rows}:
-        return fail("Access denied.", status=403)
-    if any(r.status != "pending" for r in rows):
-        return fail(f"Exchange is already {rows[0].status}.", status=409)
+    ok_flag, err, code, other_id = _dispute_group(group_id, me.id)
+    if not ok_flag:
+        return fail(err, status=code)
 
-    for r in rows:
-        r.status = "disputed"
-
-    other_id = next(r.user_id for r in rows if r.user_id != me.id)
+    skill_row = CreditTransaction.query.filter_by(exchange_group_id=group_id).first()
     create_notification(
         user_id=other_id,
         category="balance",
         event_key=f"credit:{group_id}:disputed",
         title="Credit Exchange Disputed",
-        message=f"{me.name} flagged the {rows[0].skill_label} credit entry for review.",
+        message=f"{me.name} flagged the {(skill_row.skill_label if skill_row else '')} credit entry for review.",
         actor_name=me.name,
         action_url="balance.html",
         action_label="View Details",
     )
     db.session.commit()
     return ok({"exchangeId": group_id, "status": "disputed"}, message="Exchange marked as disputed.")
+
+
+@balance_bp.post("/exchanges/<group_id>/cancel")
+@login_required
+def cancel_pending_exchange(group_id: str):
+    me = load_current_user()
+    ok_flag, err, code, other_id = _cancel_group(group_id, me.id)
+    if not ok_flag:
+        return fail(err, status=code)
+
+    row = CreditTransaction.query.filter_by(exchange_group_id=group_id).first()
+    skill_label = row.skill_label if row else "exchange"
+    credits = row.credits if row else 0
+    create_notification(
+        user_id=other_id,
+        category="balance",
+        event_key=f"credit:{group_id}:cancelled",
+        title="Credit Exchange Cancelled",
+        message=f"{me.name} cancelled the pending {skill_label} exchange ({credits} LC). No credits were moved.",
+        actor_name=me.name,
+        action_url="balance.html",
+        action_label="View Wallet",
+    )
+    db.session.commit()
+    return ok(
+        {"exchangeId": group_id, "status": "cancelled", "summary": get_wallet_summary(me.id)},
+        message="Pending exchange cancelled.",
+    )
 
 
 @balance_bp.get("/export")

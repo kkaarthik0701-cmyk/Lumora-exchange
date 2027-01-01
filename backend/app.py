@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import sys
 import secrets
 
 from dotenv import load_dotenv
@@ -30,6 +31,8 @@ def create_app(config_name: str | None = None, config_overrides: dict | None = N
     app.config.from_object(config_cls)
     if config_overrides:
         app.config.update(config_overrides)
+    # Keep ENV aligned with the selected config class (ProxyFix, HSTS, cookies depend on it)
+    app.config["ENV"] = env_name
 
     # Trust reverse proxy headers (X-Forwarded-For / X-Forwarded-Proto) in production
     if app.config.get("ENV") == "production":
@@ -69,10 +72,12 @@ def create_app(config_name: str | None = None, config_overrides: dict | None = N
             return None
         if not request.path.startswith("/api/"):
             return None
-        # Only require CSRF header when an active browser session cookie is present
-        if not session.get("user_id"):
-            return None
         cookie_token = request.cookies.get(app.config["CSRF_COOKIE_NAME"])
+        # Browsers receive lumora_csrf on their first page load and must echo it on every
+        # state-changing request (including login/signup, preventing login CSRF). Only a
+        # completely cookie-less client (no session and no CSRF cookie) bootstraps via Set-Cookie.
+        if not session.get("user_id") and not cookie_token:
+            return None
         header_token = request.headers.get(app.config["CSRF_HEADER_NAME"])
         if not cookie_token or not header_token or not secrets.compare_digest(cookie_token, header_token):
             return jsonify({"ok": False, "error": "Invalid or missing CSRF token."}), 403
@@ -87,7 +92,7 @@ def create_app(config_name: str | None = None, config_overrides: dict | None = N
         response.headers.setdefault(
             "Content-Security-Policy",
             "default-src 'self'; "
-            "script-src 'self' https://cdn.jsdelivr.net; "
+            "script-src 'self'; "
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
             "font-src 'self' https://fonts.gstatic.com data:; "
             "img-src 'self' data: blob:; "
@@ -100,7 +105,12 @@ def create_app(config_name: str | None = None, config_overrides: dict | None = N
         if app.config.get("ENV") == "production":
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 
-        if app.config.get("CSRF_ENABLED", True) and not request.cookies.get(app.config["CSRF_COOKIE_NAME"]):
+        # Use request.environ (per-request WSGI dict), not `g`, so the flag can never
+        # leak across requests that share an outer application context.
+        if app.config.get("CSRF_ENABLED", True) and (
+            request.environ.get("lumora.csrf_rotate", False)
+            or not request.cookies.get(app.config["CSRF_COOKIE_NAME"])
+        ):
             response.set_cookie(
                 app.config["CSRF_COOKIE_NAME"],
                 secrets.token_urlsafe(32),
@@ -155,18 +165,23 @@ def create_app(config_name: str | None = None, config_overrides: dict | None = N
 
     register_cli_commands(app)
 
-    # Convenience for first-run local dev (creates the SQLite file + schema immediately)
+    # First-run local dev convenience (AUTO_CREATE_SCHEMA defaults True in dev/testing,
+    # False in production where Alembic `flask db upgrade` owns the schema).
     app._schema_ready = False
-    with app.app_context():
-        if app.config.get("SQLALCHEMY_DATABASE_URI", "").startswith("sqlite"):
-            db.create_all()
-            app._schema_ready = True
+    _running_migration_cli = "db" in sys.argv[1:]
+    if app.config.get("AUTO_CREATE_SCHEMA", True) and not _running_migration_cli:
+        with app.app_context():
+            try:
+                db.create_all()
+                app._schema_ready = True
+            except Exception:
+                if app.config.get("TESTING"):
+                    raise
+                app.logger.warning("Database not ready for schema initialization at startup.")
 
-    # Production (PostgreSQL / Alembic-free deployments): ensure tables exist once
-    # the database becomes reachable, without crashing worker startup if it boots first.
     @app.before_request
     def ensure_schema():
-        if app._schema_ready or app.config.get("TESTING"):
+        if app._schema_ready or app.config.get("TESTING") or not app.config.get("AUTO_CREATE_SCHEMA", True):
             return None
         try:
             db.create_all()

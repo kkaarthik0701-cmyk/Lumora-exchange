@@ -13,7 +13,8 @@ echo Initializing database and demo data...
 
 echo.
 echo Lumora Exchange is starting at http://localhost:5000
-echo Demo logins: alex@lumora.demo / sophia@lumora.demo (DemoPass123!), admin@lumora.demo (ChangeMe123!)
+echo Demo student logins: alex@lumora.demo / sophia@lumora.demo (DemoPass123!)
+echo Admin login: admin@lumora.demo (password is ADMIN_PASSWORD from backend/.env, default ChangeMe123!)
 echo.
 .venv\Scripts\python.exe app.py
 endlocal

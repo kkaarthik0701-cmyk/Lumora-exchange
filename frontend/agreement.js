@@ -388,7 +388,9 @@ function renderAgreement() {
 
         const iConfirmed = Boolean(confirmations[currentUser.id]);
 
-        confirmButton.disabled = iConfirmed || agreement.isLocked;
+        // isLocked freezes the agreement terms once either student confirms,
+        // but the other student must still be able to confirm the same terms.
+        confirmButton.disabled = iConfirmed;
         confirmButton.textContent = iConfirmed
             ? "You Have Confirmed ✓"
             : "I Agree to These Terms";

@@ -82,13 +82,13 @@ class UserProfile(db.Model):
 
 
 class AuthToken(db.Model):
-    """Stores hashed OTP codes and password-reset tokens (never raw values)."""
+    """Stores hashed session, OTP, and password-reset tokens (never raw values)."""
 
     __tablename__ = "auth_tokens"
 
     id = db.Column(db.String(36), primary_key=True, default=new_id)
     user_id = db.Column(db.String(36), db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    purpose = db.Column(db.String(30), nullable=False, index=True)  # otp_login | otp_signup | password_reset | email_verify
+    purpose = db.Column(db.String(30), nullable=False, index=True)  # session | otp_login | otp_signup | password_reset
     token_hash = db.Column(db.String(255), nullable=False)
     expires_at = db.Column(db.DateTime(timezone=True), nullable=False)
     consumed_at = db.Column(db.DateTime(timezone=True), nullable=True)

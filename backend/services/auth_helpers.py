@@ -1,13 +1,60 @@
 """Authentication decorators, response helpers, and shared input validators."""
 
 from functools import wraps
+import hashlib
+from datetime import datetime, timezone
 import re
+import secrets
 from urllib.parse import urlparse
 
-from flask import g, jsonify, request, session
+from flask import jsonify, request, session
 
 from extensions import db
-from models.user import User
+from models.base import utcnow
+from models.user import AuthToken, User
+
+
+def hash_session_token(raw_token: str) -> str:
+    return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+
+
+def _is_expired(expires_at, now: datetime) -> bool:
+    if expires_at is None:
+        return True
+    exp = expires_at if expires_at.tzinfo else expires_at.replace(tzinfo=now.tzinfo or timezone.utc)
+    return exp <= now
+
+
+def create_session_token(user_id: str, expires_at: datetime) -> str:
+    """Persist a hashed, revocable server-side session token and return the raw secret."""
+    raw = secrets.token_urlsafe(32)
+    db.session.add(
+        AuthToken(
+            user_id=user_id,
+            purpose="session",
+            token_hash=hash_session_token(raw),
+            expires_at=expires_at,
+        )
+    )
+    return raw
+
+
+def revoke_session_token(raw_sid: str | None) -> None:
+    if not raw_sid:
+        return
+    tok = AuthToken.query.filter_by(
+        purpose="session", token_hash=hash_session_token(raw_sid), consumed_at=None
+    ).first()
+    if tok is not None:
+        tok.consumed_at = utcnow()
+
+
+def revoke_user_sessions(user_id: str, except_sid: str | None = None) -> None:
+    """Revoke all active session tokens for a user (optionally keeping the current session)."""
+    q = AuthToken.query.filter_by(user_id=user_id, purpose="session", consumed_at=None)
+    if except_sid:
+        q = q.filter(AuthToken.token_hash != hash_session_token(except_sid))
+    q.update({"consumed_at": utcnow()}, synchronize_session=False)
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 SLUG_RE = re.compile(r"[^a-z0-9]+")
@@ -108,16 +155,48 @@ def skills_match(query_skill: str, candidate_skill: str) -> bool:
 
 
 def load_current_user() -> User | None:
+    # Cache on the Request object (strictly per HTTP request), never on `g`:
+    # `g` is bound to the application context and persists across requests when an
+    # outer `app_context()` is held open (tests, CLI, scripts), which could replay a
+    # stale authenticated user after logout/password reset.
+    req = request._get_current_object()
+    cache_key = (session.get("user_id"), session.get("sid"))
+    if getattr(req, "_lumora_auth_cache_done", False) and req._lumora_auth_cache_key == cache_key:
+        return req._lumora_auth_cache_user
+
+    user = _load_current_user_uncached()
+    req._lumora_auth_cache_key = (session.get("user_id"), session.get("sid"))
+    req._lumora_auth_cache_user = user
+    req._lumora_auth_cache_done = True
+    return user
+
+
+def _load_current_user_uncached() -> User | None:
     user_id = session.get("user_id")
     if not user_id:
-        g.current_user = None
         return None
+
+    raw_sid = session.get("sid")
+    if not raw_sid:
+        session.clear()
+        return None
+
+    now = utcnow()
+    tok = AuthToken.query.filter_by(
+        user_id=user_id,
+        purpose="session",
+        token_hash=hash_session_token(raw_sid),
+        consumed_at=None,
+    ).first()
+    if tok is None or _is_expired(tok.expires_at, now):
+        session.clear()
+        return None
+
     user = db.session.get(User, user_id)
     if user is None or user.status in {"banned", "suspended"}:
-        session.pop("user_id", None)
-        g.current_user = None
+        tok.consumed_at = now
+        session.clear()
         return None
-    g.current_user = user
     return user
 
 
